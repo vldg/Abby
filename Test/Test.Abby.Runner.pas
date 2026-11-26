@@ -11,6 +11,8 @@ unit Test.Abby.Runner;
     --exclude=<text>  removes the tests whose path contains this text;
                       repeatable, and wins over --suite.
     --list            writes the selected paths without running them.
+    --live            adds the live tests, read-only, against the real API
+                      (Test.Abby.Live); --live-write adds its writes too.
 
   A test's path is "Suite\Class\Method", compared ignoring case, for
   example --suite=Client\TestClient\Test429Backoff.
@@ -54,10 +56,12 @@ begin
       Result.Exclusions := Result.Exclusions + [LArgument.Substring(Length(cExclude)).ToLower]
     else if SameText(LArgument, '--list') then
       Result.List := True
+    else if SameText(LArgument, '--live') or SameText(LArgument, '--live-write') then
+      // Read by Test.Abby.Live, which registers the live tests.
     else
     begin
       Writeln(ErrOutput, 'Unknown argument: ', LArgument);
-      Writeln(ErrOutput, 'Usage: AbbyTests [--suite=<text>]... [--exclude=<text>]... [--list]');
+      Writeln(ErrOutput, 'Usage: AbbyTests [--suite=<text>]... [--exclude=<text>]... [--list] [--live | --live-write]');
       Halt(2);
     end;
   end;

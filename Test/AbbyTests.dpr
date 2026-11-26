@@ -48,7 +48,8 @@ uses
   Test.Abby.Generated in 'Test.Abby.Generated.pas',
   Test.Abby.Webhooks in 'Test.Abby.Webhooks.pas',
   Test.Abby.ThemeAssets in 'Test.Abby.ThemeAssets.pas',
-  Test.Abby.Component in 'Test.Abby.Component.pas';
+  Test.Abby.Component in 'Test.Abby.Component.pas',
+  Test.Abby.Live in 'Test.Abby.Live.pas';
 
 begin
   {$WARN SYMBOL_PLATFORM OFF}

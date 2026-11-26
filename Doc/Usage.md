@@ -238,7 +238,14 @@ else if Event.IsDeletion then
 
 ## 12. What is not verified yet
 
-No request of the SDK has reached the real API yet; everything was tested on a simulated transport, with payloads built from the published spec. Section 11 of `SdkProposal.md` lists what to check on a real account. Among them:
+No request of the SDK has reached the real API yet; everything was tested on a simulated transport, with payloads built from the published spec. Section 11 of `SdkProposal.md` lists what to check on a real account. The live tests check most of it in one run, with your key:
+
+```powershell
+$env:ABBY_API_KEY = 'suk_...'
+.\Test\Win32\Release\AbbyTests.exe --live "--suite=Live\"
+```
+
+`--live` only reads. `--live-write` also runs a whole invoice lifecycle, but only on a company in test mode, and, with `ABBY_WEBHOOK_URL` (a public https URL that forwards to the local port `ABBY_WEBHOOK_PORT`, through a tunnel), a real webhook test delivery whose signature it checks. `CLAUDE.md`, under *Live tests*, says what each test checks. The open points:
 
 - Whether every field read as cents is in cents (some may be in euros), and whether the computed totals are always whole cents.
 - Whether a `PUT` clears the fields it leaves out.

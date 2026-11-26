@@ -20,6 +20,8 @@ The design and most of the core come from the sibling Pennylane SDK (`F:\Softwar
 
 **Phase 6 is written** (26 November 2026, branch `phase-6-component`, on top of phase 4): the `TAbby` component (`Abby.Component`, registered by `Abby.Reg`), the Delphi and Lazarus packages, which the generator writes, the console, VCL and Lazarus demos, and `Doc/Usage.md`, whose samples compile. Both Delphi packages and both Lazarus packages build, the console demo exits with 2 without a key under both compilers, and the two GUI demos start. Its "done when" is open: installing the design-time packages in each IDE is a manual step, and running the demos with a key needs an account.
 
+**Live tests are written** (26 November 2026, branch `phase-7-live-tests`, on top of phase 6), as section 8 of the proposal plans them: `Test.Abby.Live`, registered only with `--live` or `--live-write`. They have not run: there is no API key here. They are the way to close the open "done when" points of phases 1, 2 and 4 (see *Live tests*).
+
 Requirements from the brief:
 
 - **Everything in English**: identifiers, comments, messages, docs. The Abby docs and some API messages are in French; do not carry their wording into the code.
@@ -41,7 +43,7 @@ cmd /c '"C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" && msbui
 - `/p:Platform=Win64` builds into `Test\Win64\Release`. As of phase 6, all 338 tests pass on both platforms; 147 of them are the generated ones (`--suite=Generated`).
 - **Release** defines `CONSOLE_TESTRUNNER` and builds the console runner (`Test.Abby.Runner`), whose exit code is the number of errors plus failures. **Debug** builds DUnit's VCL `GUITestRunner`, for the IDE.
 - **One test or one group**: `--suite=<text>` keeps the tests whose path (`Suite\Class\Method`, case ignored) contains the text; it can be repeated, and `--exclude=<text>` wins over it. `--list` prints the selection. For example: `AbbyTests.exe --suite=Client\TestClient\Test429Backoff`.
-- No test reaches the network. The transport contract runs against a local server on `127.0.0.1` (Indy's under Delphi, fphttpserver's under FPC) with a port the system picks. Everything else runs on the simulated transport with a fake clock.
+- No test reaches the network unless `--live` or `--live-write` is given (see *Live tests*). The transport contract runs against a local server on `127.0.0.1` (Indy's under Delphi, fphttpserver's under FPC) with a port the system picks. Everything else runs on the simulated transport with a fake clock.
 - There is no linter and no CI.
 
 **FreePascal**: Lazarus 4.8 in `C:\lazarus`, with FPC 3.2.2. `Test\AbbyTestsFpc.lpr` runs the same test units through fpcunit's console runner, minus `Test.Abby.Runner` (DUnit's) and the Indy transport tests, so it has 330 tests instead of 338. Create `Test\fpc\units` before the first build: FPC does not create it.
@@ -57,6 +59,21 @@ C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe -B "-FuSource" "-FiSource" "-FUTes
 - The exit code is 0 when everything passes: bit 0 is set for failures, bit 1 for errors.
 - `--suite=<ClassOrMethod>` runs one class or one test, and `--list` lists them.
 - The build gives one note, an unused `Probe` in `Test.Abby.Transport`, carried over from Pennylane.
+
+**Live tests** (`Test.Abby.Live`), against the real API, with the key in `ABBY_API_KEY`. Both runners accept the two options; without one, the unit registers nothing.
+
+```powershell
+.\Test\Win32\Release\AbbyTests.exe --live "--suite=Live\"
+```
+
+```powershell
+.\Test\fpc\AbbyTestsFpc.exe --live --suite=TestLiveRead --format=plain
+```
+
+- `--live` reads only: the company, then a list and a read in every group, a document of each kind through both its routes, its payments, and the PDF of a finalized one. A 402 or 403 (a plan or a scope without the feature) is accepted.
+- `--live-write` adds `TestLiveWrite`. Its `TestInvoiceLifecycle` refuses to run unless the company is in test mode. It makes a contact and an invoice of one hour at 10.00 with 20 % VAT, finalizes it, downloads the PDF, marks it paid and archives it, and checks the open points along the way: the line's 1000, 200 and 1200 and the remaining 1200 (amounts in cents), and the payment's `receivedAt` read back. It leaves the test contact and the archived test invoice.
+- `TestWebhookDelivery` (Delphi only, Indy's server) needs `ABBY_WEBHOOK_URL`, a public https URL that forwards to `127.0.0.1:<ABBY_WEBHOOK_PORT>` (a tunnel such as `cloudflared tunnel --url http://127.0.0.1:8787`); without the URL it does nothing. It makes a webhook, sends its test event, verifies what arrives with `TAbbyWebhooks`, and deletes the webhook. When the signature does not verify, it names the headers that came, never their values.
+- `--suite=Live\` (with the backslash) selects the live suite only: `Live` alone also matches test names such as `TestDeliversOnMainThread`.
 
 **Packages** (written by the generator, see *Generator*):
 

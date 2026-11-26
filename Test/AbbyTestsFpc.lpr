@@ -10,7 +10,8 @@ program AbbyTestsFpc;
   Console runner of fpcunit: --all runs everything (the default here),
   --suite=<name> one test or one class, --list the registered tests,
   --format=plain|xml|latex. The exit code is 0 when everything passes,
-  bit 0 set for failures, bit 1 for errors.
+  bit 0 set for failures, bit 1 for errors. --live and --live-write add
+  the tests of Test.Abby.Live, against the real API.
 }
 
 {$I Abby.inc}
@@ -37,7 +38,22 @@ uses
   Test.Abby.Generated,
   Test.Abby.Webhooks,
   Test.Abby.ThemeAssets,
-  Test.Abby.Component;
+  Test.Abby.Component,
+  Test.Abby.Live;
+
+type
+  /// <summary>fpcunit's runner, which accepts the options of Test.Abby.Live.</summary>
+  TAbbyTestRunner = class(TTestRunner)
+  protected
+    procedure AppendLongOpts; override;
+  end;
+
+procedure TAbbyTestRunner.AppendLongOpts;
+begin
+  inherited;
+  LongOpts.Add('live');
+  LongOpts.Add('live-write');
+end;
 
 var
   LRunner: TTestRunner;
@@ -49,7 +65,7 @@ begin
   SetMultiByteConversionCodePage(CP_UTF8);
   DefaultFormat := fPlain;
   DefaultRunAllTests := True;
-  LRunner := TTestRunner.Create(nil);
+  LRunner := TAbbyTestRunner.Create(nil);
   try
     LRunner.Initialize;
     LRunner.Title := 'AbbyTestsFpc';
