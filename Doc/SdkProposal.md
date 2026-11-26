@@ -3,7 +3,8 @@
 Status, 26 November 2026:
 
 - The defaults of section 10 were accepted.
-- Phase 1 is under way.
+- Phase 1 is written and tested (branch `phase-1-core`): the copied core, the four transports, `Abby.Client` with Abby's retries and errors, API-key authentication, `TAbbyPageQuery`, the model readers (Unix seconds, cents, page envelope) and `GET /v2/company/me`. 120 tests pass on Delphi 13 Win32 and Win64, and 112 on FreePascal 3.2.2 Win64 (the Indy transport tests run under Delphi only). Its "done when" still lacks one real call to `/v2/company/me`, for want of an API key.
+- CLAUDE.md describes the code as it is.
 
 Sources read on 26 November 2026:
 

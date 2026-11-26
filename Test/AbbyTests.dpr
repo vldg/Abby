@@ -1,0 +1,54 @@
+program AbbyTests;
+
+{
+  DUnit test suite of the Abby SDK.
+  ---------------------------------
+  Two configurations:
+    - Debug   : graphical runner (GUITestRunner), handy from the IDE (F9).
+    - Release : console runner, exit code = errors + failures, for the
+                command line. See Test.Abby.Runner for --suite.
+
+  The switch is the CONSOLE_TESTRUNNER define, set by the Release
+  configuration of the .dproj.
+
+  No test reaches the network: the transport contract runs against a local
+  server on 127.0.0.1, everything else against the simulated transport.
+}
+
+{$IFDEF CONSOLE_TESTRUNNER}
+{$APPTYPE CONSOLE}
+{$ENDIF}
+
+uses
+  System.SysUtils,
+  TestFramework,
+{$IFDEF CONSOLE_TESTRUNNER}
+  Test.Abby.Runner in 'Test.Abby.Runner.pas',
+{$ELSE}
+  Vcl.Forms,
+  GUITestRunner,
+{$ENDIF}
+  Test.Abby.Support in 'Test.Abby.Support.pas',
+  Test.Abby.Types in 'Test.Abby.Types.pas',
+  Test.Abby.Json in 'Test.Abby.Json.pas',
+  Test.Abby.Query in 'Test.Abby.Query.pas',
+  Test.Abby.Http in 'Test.Abby.Http.pas',
+  Test.Abby.Transport in 'Test.Abby.Transport.pas',
+  Test.Abby.Hash in 'Test.Abby.Hash.pas',
+  Test.Abby.Async in 'Test.Abby.Async.pas',
+  Test.Abby.Client in 'Test.Abby.Client.pas',
+  Test.Abby.Models in 'Test.Abby.Models.pas',
+  Test.Abby.Company in 'Test.Abby.Company.pas';
+
+begin
+  {$WARN SYMBOL_PLATFORM OFF}
+  ReportMemoryLeaksOnShutdown := DebugHook <> 0;
+  {$WARN SYMBOL_PLATFORM DEFAULT}
+
+{$IFDEF CONSOLE_TESTRUNNER}
+  RunConsoleTests;
+{$ELSE}
+  Application.Initialize;
+  GUITestRunner.RunRegisteredTests;
+{$ENDIF}
+end.
