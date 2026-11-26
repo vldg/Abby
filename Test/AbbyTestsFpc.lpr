@@ -33,7 +33,8 @@ uses
   Test.Abby.Organizations,
   Test.Abby.Billings,
   Test.Abby.Invoices,
-  Test.Abby.Payments;
+  Test.Abby.Payments,
+  Test.Abby.Generated;
 
 var
   LRunner: TTestRunner;

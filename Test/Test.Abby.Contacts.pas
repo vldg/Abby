@@ -91,7 +91,8 @@ begin
   CheckEquals('Jeanne Dupont', LPage.Items[0].FullName);
   CheckTrue(LPage.Items[0].HasBillings);
   CheckTrue(LPage.Items[0].HasOrganization);
-  CheckEquals(cAbbyClientStateSynced, LPage.Items[0].TiersPrestationState);
+  CheckTrue(LPage.Items[0].HasThirdPartyPayment);
+  CheckEquals(cAbbyClientStateSynced, LPage.Items[0].ThirdPartyPayment.State);
   CheckEquals(2, LPage.Page);
   CheckEquals(Int64(51), LPage.TotalDocs);
   CheckEquals(Int64(120), LPage.CountWithoutFilters);

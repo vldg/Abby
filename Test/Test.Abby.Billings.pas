@@ -180,7 +180,7 @@ begin
   LLine.Reference := 'CONS';
   LLines.AddLine(LLine);
   LLines.AddLine(TAbbyLineInput.Goods('Cable', 3, cAbbyUnitUnit, 1999, cAbbyVatFr2000));
-  LLines.SetDiscount(TAbbyDiscount.FixedAmount(500));
+  LLines.Discount := TAbbyDiscount.FixedAmount(500);
   CheckTrue(FApi.Billings.UpdateLines('inv-1', LLines).Finalizable);
   CheckEquals('PATCH', Request(0).Method);
   CheckBody(0, '{"lines":[{"designation":"Consulting","quantity":1.5,"quantityUnit":"day",'

@@ -44,7 +44,8 @@ uses
   Test.Abby.Organizations in 'Test.Abby.Organizations.pas',
   Test.Abby.Billings in 'Test.Abby.Billings.pas',
   Test.Abby.Invoices in 'Test.Abby.Invoices.pas',
-  Test.Abby.Payments in 'Test.Abby.Payments.pas';
+  Test.Abby.Payments in 'Test.Abby.Payments.pas',
+  Test.Abby.Generated in 'Test.Abby.Generated.pas';
 
 begin
   {$WARN SYMBOL_PLATFORM OFF}

@@ -1,0 +1,864 @@
+{
+  "groups": {
+    "company": "Company",
+    "contact": "Contacts",
+    "organization": "Organizations",
+    "Billing": "Billings",
+    "Billings": "Billings",
+    "invoice": "Invoices",
+    "estimate": "Estimates",
+    "advance": "Advances",
+    "asset": "CreditNotes",
+    "Accounting billing-v2": "Payments",
+    "billingCustomer": "Customers",
+    "catalog": "Catalog",
+    "billing-theme": "Themes",
+    "billing-theme-asset": "ThemeAssets",
+    "e-invoicing": "EInvoicing",
+    "Opportunity": "Opportunities",
+    "Task": "Tasks",
+    "Provider": "Providers",
+    "PurchaseRegister": "PurchaseRegister",
+    "IncomeBook": "IncomeBook",
+    "Income book-v2": "IncomeBook",
+    "Accounting account-v2": "AccountingAccounts",
+    "Transactions-v2": "Transactions",
+    "Webhooks": "Webhooks"
+  },
+  "skip": [
+    "WebhookController_postWebhookCompany",
+    "WebhookController_deleteWebhookCompany",
+    "PurchaseRegisterController_createPurchaseRegisterItem_v2",
+    "PurchaseRegisterController_deletePurchaseRegisterItem_v2",
+    "PurchaseRegisterLegacyController_deletePurchaseRegisterItem"
+  ],
+  "kinds": {
+    "UpdateTaskDto.description": "json",
+    "ReadBillingPaymentDto.receivedAt": "anytime",
+    "DiscountDto.amount": "int64",
+    "DiscountLineDto.amount": "int64",
+    "QueryTransactionDto.amount": "decimal",
+    "commission": "decimal",
+    "lossOfValueChangeRate": "decimal"
+  },
+  "records": {
+    "ReadInvoiceDto": "BillingDocument",
+    "ReadEstimateDto": "BillingDocument",
+    "ReadAdvanceDto": "BillingDocument",
+    "ReadAssetDto": "BillingDocument",
+    "ReadContactsDto": "ContactPage",
+    "ReadContactListItemDto": "ContactListItem",
+    "ContactOrganizationDto": "ContactOrganization",
+    "ContactListOrganizationDto": "ContactOrganization",
+    "ClientAddressDto": "Address",
+    "BankInformationsDto": "BankInformation",
+    "ClientPreferencesDto": "ClientPreferences",
+    "ReadOrganizationsDto": "OrganizationPage",
+    "ReadBillingCollectionDto": "BillingPage",
+    "ReadBillingCollectionItemDto": "BillingListItem",
+    "ReadBillingDetailsLineDto": "BillingLine",
+    "VatDetailDto": "VatDetail",
+    "FinalizeRequirementDto": "FinalizeRequirement",
+    "BillingWarningDto": "BillingWarning",
+    "ReadInvoiceTotalDto": "BillingTotal",
+    "EstimateTotalDto": "BillingTotal",
+    "TotalDto": "BillingTotal",
+    "ReadBillingCustomerDto": "BillingCustomer",
+    "ReadCustomerDto": "BillingCustomer",
+    "AddressDto": "BillingAddress",
+    "ReadCustomerAddressDto": "BillingAddress",
+    "DiscountDto": "Discount",
+    "DiscountLineDto": "Discount",
+    "UpdateLineDto": "LineInput",
+    "UpdateBillingLinesDto": "UpdateLinesInput",
+    "SendBillingByEmailDto": "SendByEmailInput",
+    "UpdateInvoiceGeneralInformationsDto": "InvoiceGeneralInformationInput",
+    "PaymentDto": "PaymentInput",
+    "ReadBillingPaymentDto": "BillingPayment",
+    "ReadMeDto": "Me",
+    "CompanyDto": "Company",
+    "UserDto": "User",
+    "ReadMeEInvoicingDto": "EInvoicing",
+    "LatePenaltyDto": "Mention",
+    "BillingLatePenaltyDto": "Mention",
+    "BillingLumpSumCompensationDto": "Mention",
+    "LumpSumCompensationDto": "Mention",
+    "BillingDiscountAdvancePaymentDto": "Mention",
+    "DisplayBillingSettingsDto": "DisplaySettings",
+    "DisplaySettingsDto": "DisplaySettings",
+    "ReminderDto": "ReminderSettings",
+    "BillingReminderDto": "ReminderSettings",
+    "RegulationsDto": "PaymentRegulations",
+    "ReadRegulationsDto": "PaymentRegulations",
+    "ReadBankInformationDto": "BankInformation",
+    "BankInformationDto": "BankInformation",
+    "UpdateDeliveryAddressDto": "BillingAddress",
+    "ConvertedAmountsDto": "ConvertedTotal",
+    "ReadInvoiceTotalWithoutConvertedAmountsDto": "ConvertedTotal",
+    "ReadCompanyDto": "CompanyDetails",
+    "EntryDto": "TransactionEntry",
+    "ReadEntryDto": "AccountingEntry",
+    "ReadUserDto": "UserDetails",
+    "AccountingAccountDto": "EntryAccountingAccount",
+    "ReadAccountingAccountDto": "AccountingAccount",
+    "OpportunityDto": "BillingOpportunity",
+    "ReadOpportunityDto": "Opportunity",
+    "TiersPrestationDto": "ThirdPartyPaymentState",
+    "ReadTiersPrestationDto": "ThirdPartyPayment",
+    "CreateThirdPartyDto": "ProviderInput",
+    "UpdateThirdPartyDto": "ProviderInput",
+    "ReadThirdPartyDto": "Provider",
+    "CreateWebhookV2Dto": "WebhookInput",
+    "UpdateWebhookV2Dto": "WebhookInput",
+    "WebhookV2Dto": "Webhook",
+    "CreatedWebhookV2Dto": "CreatedWebhook",
+    "ReadProviderDto": "PurchaseProvider",
+    "UpdateEstimateTimelineDto": "EstimateTimelineInput",
+    "UpdateInvoiceTimelineDto": "InvoiceTimelineInput",
+    "UpdateAdvanceTimelineDto": "AdvanceTimelineInput",
+    "UpdateAssetTimelineDto": "CreditNoteTimelineInput",
+    "UpdateEstimateGeneralInformationsDto": "EstimateGeneralInformationInput",
+    "UpdateAdvanceGeneralInformationsDto": "AdvanceGeneralInformationInput",
+    "UpdateAssetGeneralInformationsDto": "CreditNoteGeneralInformationInput",
+    "UpdateBillingCurrencyDto": "CurrencyInput",
+    "UpdateInvoicePaymentRequestDto": "PaymentRequestInput",
+    "UpdateTitleDto": "TitleInput",
+    "UpdateBillingBankInformationDto": "BankInformationInput",
+    "UpdateBillingDeliveryAddressDto": "DeliveryAddressInput",
+    "UpdateBillingDisplaySettingsDto": "DisplaySettingsInput",
+    "UpdateAdvanceAmountDto": "AdvanceAmountInput",
+    "UpdateBillingThemeDto": "ThemeInput",
+    "UpdateBillingThemeLogoDto": "ThemeLogoInput",
+    "UpdateBillingThemeDecorationDto": "ThemeDecorationInput",
+    "UpdateBillingThemeFooterDto": "ThemeFooterInput",
+    "UpdateBillingThemeLinksDto": "ThemeLinksInput",
+    "CreateIncomeBookItemDto": "IncomeBookItemInput",
+    "ReadPaymentMethodUsed": "IncomeBookPaymentMethodUsed",
+    "WebhookTestSendV2Dto": "WebhookTestSend",
+    "QueryTransactionDto": "TransactionDetails",
+    "ListFlowsResponseDto": "FlowPage",
+    "ReadIncomeBookCollectionDto": "IncomeBookPage",
+    "ReadCatalogCollectionDto": "ProductPage",
+    "ReadCustomerCollectionDto": "CustomerPage",
+    "ReadPurchaseRegisterCollectionDto": "PurchaseRegisterPage",
+    "ReadOpportunityListDto": "OpportunityPage",
+    "ReadTaskCollectionDto": "TaskList"
+  },
+  "enums": {
+    "BillingState": {
+      "prefix": "BillingState"
+    },
+    "BillingType": {
+      "prefix": "BillingType",
+      "docs": {
+        "asset": "A credit note; the API calls it an asset."
+      },
+      "values": {
+        "asset": "CreditNote"
+      }
+    },
+    "ClientState": {
+      "prefix": "ClientState",
+      "values": {
+        "end_user_action_required": "UserActionRequired"
+      }
+    },
+    "CompanyProfileField": {
+      "prefix": "CompanyProfileField"
+    },
+    "CurrencyCode": {
+      "prefix": "Currency"
+    },
+    "Currency": {
+      "prefix": "Currency"
+    },
+    "DirectoryLineStatus": {
+      "prefix": "DirectoryLineStatus"
+    },
+    "DiscountMode": {
+      "prefix": "Discount"
+    },
+    "DiscountAdvancePayment": {
+      "prefix": "EarlyPaymentDiscount"
+    },
+    "LatePenalty": {
+      "prefix": "LatePenalty",
+      "values": {
+        "three_time_legal_rate": "ThreeTimesLegalRate",
+        "bce_director_rate_plus_ten_points": "EcbRatePlusTenPoints"
+      }
+    },
+    "BillingLocale": {
+      "prefix": "Locale"
+    },
+    "LumpSumCompensation": {
+      "prefix": "LumpSum"
+    },
+    "PDPMandateStatus": {
+      "prefix": "MandateStatus"
+    },
+    "OrderDirection": {
+      "prefix": "Order",
+      "values": {
+        "ASC": "Ascending",
+        "DESC": "Descending"
+      }
+    },
+    "ContactOrderBy": {
+      "prefix": "OrderBy"
+    },
+    "OrganizationOrderBy": {
+      "prefix": "OrderBy"
+    },
+    "CatalogOrderBy": {
+      "prefix": "OrderBy"
+    },
+    "OpportunityOrderBy": {
+      "prefix": "OrderBy"
+    },
+    "PurchaseRegisterOrderBy": {
+      "prefix": "OrderBy"
+    },
+    "PaymentDelay": {
+      "prefix": "PaymentDelay",
+      "values": {
+        "one_hundred_and_twenty_days": "OneHundredTwentyDays"
+      }
+    },
+    "PaymentMethod": {
+      "prefix": "PaymentMethod",
+      "docs": {
+        "universal_employment_service_cheque": "The French CESU, universal employment service cheque."
+      },
+      "values": {
+        "universal_employment_service_cheque": "EmploymentCheque"
+      }
+    },
+    "ProductType": {
+      "prefix": "ProductType",
+      "docs": {
+        "service_delivery": "Services of a liberal profession (BNC).",
+        "commercial_or_craft_services": "Commercial or craft services (BIC).",
+        "disbursement": "Costs re-billed at cost; such a line needs no VAT code."
+      }
+    },
+    "BillingRangeType": {
+      "prefix": "Range"
+    },
+    "RegistrationStatus": {
+      "prefix": "RegistrationStatus"
+    },
+    "ReminderFrequency": {
+      "prefix": "Reminder"
+    },
+    "FinalizeRequirementName": {
+      "prefix": "Requirement",
+      "values": {
+        "hasValidLines": "ValidLines",
+        "hasLineDesignation": "LineDesignation",
+        "hasQuantityGreaterThanOrEqualToZero": "QuantityNotNegative",
+        "hasValidLineType": "ValidLineType",
+        "hasValidPersonalServiceActivityLines": "ValidPersonalServiceActivityLines",
+        "advancesAreAllFinalized": "AdvancesFinalized",
+        "HasValidLineDiscountAmount": "ValidLineDiscountAmount",
+        "HasValidLineDiscountPercentage": "ValidLineDiscountPercentage",
+        "HasValidGlobalDiscountAmount": "ValidGlobalDiscountAmount",
+        "HasValidGlobalDiscountPercentage": "ValidGlobalDiscountPercentage",
+        "hasValidProductQuantityUnitForPersonalServiceActivity": "ValidPersonalServiceUnit",
+        "hasConsistentVatRateForEuMention": "ConsistentVatRateForEuMention",
+        "isNotAlreadyFinalized": "NotAlreadyFinalized",
+        "hasValidElectronicSignature": "ValidElectronicSignature",
+        "validateEmittedDate": "ValidEmittedDate",
+        "hasValidEmittedAt": "ValidEmittedAt",
+        "hasValidAmount": "ValidAmount",
+        "hasPositiveAmount": "PositiveAmount",
+        "hasValidReminder": "ValidReminder",
+        "hasValidPaymentRequestAdvanceAmount": "ValidPaymentRequestAdvanceAmount",
+        "hasNoUrssafRoundingDrift": "NoUrssafRoundingDrift"
+      }
+    },
+    "ProductUnit": {
+      "prefix": "Unit"
+    },
+    "VatCode": {
+      "prefix": "Vat",
+      "values": {
+        "FR_00HT": "Fr00HT",
+        "FR_00UE": "Fr00UE",
+        "FR_0HUE": "Fr0HUE"
+      }
+    },
+    "VatMention": {
+      "prefix": "VatMention",
+      "values": {
+        "vat_not_applicable": "NotApplicable",
+        "vat_not_applicable_2": "NotApplicable2",
+        "vat_exemption": "Exemption",
+        "vat_exemption_eu_sale": "ExemptionEuSale",
+        "vat_exemption_eu_service": "ExemptionEuService",
+        "vat_construction": "Construction",
+        "vat_psychologist": "Psychologist",
+        "vat_psychologist_2": "Psychologist2",
+        "vat_reverse_charge": "ReverseCharge",
+        "vat_reverse_charge_2": "ReverseCharge2",
+        "vat_reverse_charge_3": "ReverseCharge3",
+        "vat_reverse_charge_4": "ReverseCharge4",
+        "vat_reduced_rate": "ReducedRate",
+        "vat_reduced_rate_2": "ReducedRate2",
+        "vat_article_261c_cgi": "Article261C",
+        "vat_exemption_294_cgi": "Exemption294"
+      }
+    },
+    "CountryCode": {
+      "skip": true
+    },
+    "PersonalServiceActivity": {
+      "skip": true
+    },
+    "IncomeBookPersonalServiceActivity": {
+      "skip": true
+    },
+    "PaymentRequestStatusUrssafTp": {
+      "skip": true
+    },
+    "TaxSystem": {
+      "skip": true
+    },
+    "AdvanceMode": {
+      "prefix": "AdvanceMode"
+    },
+    "IncomeBookVatMention": {
+      "prefix": "IncomeBookVatMention"
+    },
+    "THEME_ASSET_ALLOWED_MIME_TYPES": {
+      "prefix": "ThemeAssetMimeType"
+    },
+    "THEME_ASSET_ALLOWED_EXTENSIONS": {
+      "prefix": "ThemeAssetExtension"
+    }
+  },
+  "operations": {
+    "IncomeBookController_getIncomeBook": {
+      "name": "List"
+    },
+    "IncomeBookController_postIncomeBookItem": {
+      "name": "Add"
+    },
+    "IncomeBookController_getStatistics": {
+      "name": "GetStatistics"
+    },
+    "IncomeBookController_deletePurchaseIncomeBookItem": {
+      "name": "Delete"
+    },
+    "IncomeBookV2Controller_retrieveEntry_v2": {
+      "name": "Get"
+    },
+    "ProviderController_createProvider": {
+      "name": "Add"
+    },
+    "ProviderController_updateProvider": {
+      "name": "Update"
+    },
+    "ProviderController_deleteProvider": {
+      "name": "Delete"
+    },
+    "ProvidersController_getProviders": {
+      "name": "List"
+    },
+    "ProvidersController_createProviders": {
+      "name": "AddMany"
+    },
+    "TaskController_createTask": {
+      "name": "Add"
+    },
+    "TaskController_updateTask": {
+      "name": "Update"
+    },
+    "TaskController_deleteTask": {
+      "name": "Delete"
+    },
+    "TasksController_getTasks": {
+      "name": "List"
+    },
+    "EstimateController_createEstimateByContactOrOrganizationId_v2": {
+      "name": "Add"
+    },
+    "EstimateController_getEstimate_v2": {
+      "name": "Get"
+    },
+    "EstimateController_createFinalInvoice_v2": {
+      "name": "AddFinalInvoice"
+    },
+    "EstimateController_createAdvance_v2": {
+      "name": "AddAdvance"
+    },
+    "EstimateController_updateGeneralInformations_v2": {
+      "name": "UpdateGeneralInformation"
+    },
+    "InvoiceController_getInvoice_v2": {
+      "name": "Get"
+    },
+    "InvoiceController_createInvoiceByContactOrOrganizationId_v2": {
+      "name": "Add",
+      "doc": "An empty draft invoice for a contact or an organization (ACustomerId); its lines come with Billings.UpdateLines."
+    },
+    "InvoiceController_updateInvoicePaymentRequest_v2": {
+      "name": "UpdatePaymentRequest"
+    },
+    "InvoiceController_updateInvoiceGeneralInformations_v2": {
+      "name": "UpdateGeneralInformation"
+    },
+    "InvoiceController_updateInvoiceLocale_v2": {
+      "name": "UpdateLocale"
+    },
+    "InvoiceController_updateInvoiceCurrency_v2": {
+      "name": "UpdateCurrency"
+    },
+    "InvoiceController_createInvoiceFrequency_v2": {
+      "name": "AddFrequency"
+    },
+    "InvoiceController_updateInvoiceFrequency_v2": {
+      "name": "UpdateFrequency"
+    },
+    "InvoiceController_deleteInvoiceFrequency_v2": {
+      "name": "DeleteFrequency"
+    },
+    "InvoiceController_createAsset_v2": {
+      "name": "AddCreditNote"
+    },
+    "InvoiceController_cancelInvoice_v2": {
+      "name": "Cancel"
+    },
+    "BillingsController_getBillings_v2": {
+      "name": "List",
+      "doc": "One page of documents of every type. ATest picks the documents made in test mode or the others; the API requires it. Give AQuery a page and a limit."
+    },
+    "BillingsController_getBillingStatistics_v2": {
+      "name": "GetStatistics"
+    },
+    "BillingController_downloadPDF_v2": {
+      "name": "Download",
+      "doc": "Writes the document's PDF to AStream, from its current position, and returns the file name the API gives (empty when it gives none). ALocale (cAbbyLocale*) picks the language of the PDF."
+    },
+    "BillingController_archiveBillingDocument_v2": {
+      "name": "Archive"
+    },
+    "BillingController_unarchiveBillingDocument_v2": {
+      "name": "Unarchive"
+    },
+    "BillingController_addBillingAttachment_v2": {
+      "name": "AddAttachment"
+    },
+    "BillingController_getBillingById_v2": {
+      "name": "Get",
+      "doc": "A document of any type."
+    },
+    "BillingController_deleteBillingDocument_v2": {
+      "name": "Delete",
+      "doc": "Deletes a draft for good."
+    },
+    "BillingController_sendEmailTest_v2": {
+      "name": "SendTestEmail"
+    },
+    "BillingController_updateBillingDeliveryAddress_v2": {
+      "name": "UpdateDeliveryAddress"
+    },
+    "BillingController_toggleIncludeDiscountDisbursement_v2": {
+      "name": "SetIncludeDiscountDisbursement"
+    },
+    "BillingController_updateDocumentTheme_v2": {
+      "name": "UpdateTheme"
+    },
+    "BillingController_retrievePaymentAccount_v2": {
+      "name": "GetPaymentAccount"
+    },
+    "AdvanceController_getById_v2": {
+      "name": "Get"
+    },
+    "AdvanceController_updateGeneralInformations_v2": {
+      "name": "UpdateGeneralInformation"
+    },
+    "AdvanceController_createAsset_v2": {
+      "name": "AddCreditNote"
+    },
+    "AdvanceController_cancelAdvance_v2": {
+      "name": "Cancel"
+    },
+    "CustomersController_paginate_v2": {
+      "name": "List"
+    },
+    "CustomerController_retrieveCustomerByContact_v2": {
+      "name": "GetByContact"
+    },
+    "CustomerController_retrieveCustomerByOrganization_v2": {
+      "name": "GetByOrganization"
+    },
+    "AssetController_getAsset_v2": {
+      "name": "Get"
+    },
+    "AssetController_createAssetByContactOrOrganizationId_v2": {
+      "name": "Add"
+    },
+    "AssetController_updateGeneralInformations_v2": {
+      "name": "UpdateGeneralInformation"
+    },
+    "BillingThemeController_listThemes_v2": {
+      "name": "List"
+    },
+    "BillingThemeController_createTheme_v2": {
+      "name": "Add"
+    },
+    "BillingThemeController_getThemeAssignments_v2": {
+      "name": "GetAssignments"
+    },
+    "BillingThemeController_setThemeAssignments_v2": {
+      "name": "SetAssignments"
+    },
+    "BillingThemeController_getTheme_v2": {
+      "name": "Get"
+    },
+    "BillingThemeController_updateTheme_v2": {
+      "name": "Update"
+    },
+    "BillingThemeController_deleteTheme_v2": {
+      "name": "Delete"
+    },
+    "BillingThemeController_updateThemeName_v2": {
+      "name": "UpdateName"
+    },
+    "BillingThemeController_updateThemeStructure_v2": {
+      "name": "UpdateStructure"
+    },
+    "BillingThemeController_updateThemeColors_v2": {
+      "name": "UpdateColors"
+    },
+    "BillingThemeController_updateThemeLogo_v2": {
+      "name": "UpdateLogo"
+    },
+    "BillingThemeController_updateThemeTypography_v2": {
+      "name": "UpdateTypography"
+    },
+    "BillingThemeController_updateThemeTable_v2": {
+      "name": "UpdateTable"
+    },
+    "BillingThemeController_updateThemeDecoration_v2": {
+      "name": "UpdateDecoration"
+    },
+    "BillingThemeController_updateThemeFooter_v2": {
+      "name": "UpdateFooter"
+    },
+    "BillingThemeController_updateThemeMargins_v2": {
+      "name": "UpdateMargins"
+    },
+    "BillingThemeController_updateThemeLinks_v2": {
+      "name": "UpdateLinks"
+    },
+    "BillingThemeController_updateThemeDocumentTypes_v2": {
+      "name": "UpdateDocumentTypes"
+    },
+    "BillingThemeController_duplicateTheme_v2": {
+      "name": "Duplicate"
+    },
+    "CatalogController_paginate_v2": {
+      "name": "List"
+    },
+    "CatalogController_retrieve_v2": {
+      "name": "Get"
+    },
+    "CatalogController_update_v2": {
+      "name": "Update"
+    },
+    "CatalogController_remove_v2": {
+      "name": "Delete"
+    },
+    "CatalogController_create_v2": {
+      "name": "Add"
+    },
+    "ContactController_createContact": {
+      "name": "Add"
+    },
+    "ContactController_getContact": {
+      "name": "Get"
+    },
+    "ContactController_updateContact": {
+      "name": "Update"
+    },
+    "ContactController_deleteContact": {
+      "name": "Delete"
+    },
+    "ContactController_getContactByLegacyId": {
+      "name": "GetByLegacyId",
+      "doc": "A contact by its ID in the former Abby."
+    },
+    "ContactsController_retrieveContacts": {
+      "name": "List"
+    },
+    "OrganizationController_createOrganization": {
+      "name": "Add"
+    },
+    "OrganizationController_retrieveOrganization": {
+      "name": "Get"
+    },
+    "OrganizationController_updateOrganization": {
+      "name": "Update"
+    },
+    "OrganizationController_retrieveOrganizationContacts": {
+      "name": "ListContacts"
+    },
+    "OrganizationController_createOrganizationContact": {
+      "name": "AddContact"
+    },
+    "OrganizationController_updateOrganizationContact": {
+      "name": "UpdateContact"
+    },
+    "OrganizationController_deleteOrganization": {
+      "name": "Delete"
+    },
+    "OrganizationsController_retrieveOrganizations": {
+      "name": "List"
+    },
+    "EInvoicingController_getIncomeFLows_v2": {
+      "name": "ListIncomeFlows"
+    },
+    "EInvoicingController_getFlowPfFile_v2": {
+      "name": "DownloadPdf"
+    },
+    "EInvoicingController_getFlowXmlFile_v2": {
+      "name": "DownloadXml"
+    },
+    "TransactionsController_retrieveTransactionById_v2": {
+      "name": "Get"
+    },
+    "AccountingBillingController_reconciliateInvoice_v2": {
+      "name": "Reconcile",
+      "doc": "Records the payments of a finalized invoice and marks it paid. APayments must not be empty, and must add up to its remaining amount with tax."
+    },
+    "AccountingBillingController_reconciliateAdvance_v2": {
+      "name": "ReconcileAdvance"
+    },
+    "AccountingBillingController_getInvoicePayments_v2": {
+      "name": "List",
+      "doc": "The payments of an invoice, an advance or a credit note."
+    },
+    "AccountingBillingController_markInvoiceAsUnpaid_v2": {
+      "name": "MarkAsUnpaid",
+      "doc": "Removes the payments of an invoice and resets its paid state."
+    },
+    "PurchaseRegisterController_retrieve_v3": {
+      "name": "Get"
+    },
+    "PurchaseRegisterController_update_v3": {
+      "name": "Update"
+    },
+    "PurchaseRegisterController_remove_v3": {
+      "name": "Delete"
+    },
+    "PurchaseRegisterController_paginate_v3": {
+      "name": "List"
+    },
+    "PurchaseRegisterController_create_v3": {
+      "name": "Add"
+    },
+    "OpportunitiesController_retrieveOpportunities_v2": {
+      "name": "List"
+    },
+    "OpportunityController_retrieveCategories_v2": {
+      "name": "ListCategories"
+    },
+    "OpportunityController_retrieveOpportunity_v2": {
+      "name": "Get"
+    },
+    "OpportunityController_updateOpportunity_v2": {
+      "name": "Update"
+    },
+    "OpportunityController_deleteOpportunity_v2": {
+      "name": "Delete"
+    },
+    "OpportunityController_createOpportunity_v2": {
+      "name": "Add"
+    },
+    "WebhookV2Controller_create_v2": {
+      "name": "Add"
+    },
+    "WebhookV2Controller_remove_v2": {
+      "name": "Delete"
+    },
+    "WebhookV2Controller_test_v2": {
+      "name": "SendTest"
+    },
+    "BillingController_updateLines_v2": {
+      "doc": "Replaces every line of a draft invoice, estimate or credit note (advances have no lines)."
+    },
+    "BillingController_finalize_v2": {
+      "doc": "Numbers the document; this cannot be undone. The API refuses a draft whose Finalizable is False."
+    },
+    "OrganizationController_setDefaultContact": {
+      "doc": "Makes one of the organization's contacts its default contact."
+    }
+  },
+  "fields": {
+    "firstname": "FirstName",
+    "lastname": "LastName",
+    "fullname": "FullName",
+    "bankInformations": "BankInformation",
+    "defaultContact": "IsDefaultContact",
+    "countContacts": "ContactCount",
+    "unitPriceHT": "UnitPriceWithoutTax",
+    "priceTotalTax": "PriceWithTax",
+    "remainingReconciliateAmount": "RemainingToReconcile",
+    "hasTiersPrestation": "HasThirdPartyPayment",
+    "tiersPrestation": "ThirdPartyPayment",
+    "dateDebutEmploi": "EmploymentStartDate",
+    "dateFinEmploi": "EmploymentEndDate",
+    "dateVirement": "TransferDate",
+    "mntVirement": "TransferAmount",
+    "generalTermsAndConditionsOfSale": "TermsOfSale",
+    "mentionMediator": "MediatorMention",
+    "discountAdvancePayment": "EarlyPaymentDiscount",
+    "legalStatut": "LegalStatus",
+    "mandatStatus": "MandateStatus",
+    "BillingPayment.paymentMethod": "Method",
+    "statut": "Status",
+    "tiersPrestationIsActivated": "ThirdPartyPaymentIsActivated",
+    "tiersPrestationIsActivatedForThisBilling": "ThirdPartyPaymentIsActivatedForThisBilling",
+    "tiersPrestationIsActivatedForThisCustomer": "ThirdPartyPaymentIsActivatedForThisCustomer",
+    "rcsGreffeCode": "RcsRegistryCode",
+    "inseeImmatriculationDate": "InseeRegistrationDate",
+    "rcsImmatriculationDate": "RcsRegistrationDate",
+    "departmentRmImmatriculation": "RmRegistrationDepartment"
+  },
+  "make": {
+    "Address": [
+      "address",
+      "zipCode",
+      "city",
+      "country"
+    ],
+    "LineInput": [
+      "designation",
+      "quantity",
+      "quantityUnit",
+      "unitPrice",
+      "type",
+      "vatCode?"
+    ],
+    "Mention": [
+      "value",
+      "otherValue?"
+    ],
+    "BankInformation": [
+      "iban",
+      "bic",
+      "holder"
+    ],
+    "ClientPreferences": [
+      "language",
+      "currency",
+      "paymentMethods"
+    ],
+    "PaymentInput": [
+      "amount",
+      "receivedAt",
+      "method"
+    ],
+    "SendByEmailInput": [
+      "emails",
+      "subject",
+      "content"
+    ],
+    "UpdateLinesInput": [],
+    "ReminderSettings": [
+      "active",
+      "frequency",
+      "numberOfRemindersToSend",
+      "inCopy"
+    ],
+    "DisplaySettingsInput": false
+  },
+  "collections": {
+    "UpdateLinesInput.lines": "AddLine"
+  },
+  "fieldPrefixes": {
+    "ContactInput": "acf",
+    "OrganizationInput": "aof",
+    "OrganizationContactInput": "aoc",
+    "LineInput": "alf",
+    "InvoiceGeneralInformationInput": "agi"
+  },
+  "minItems": {
+    "ReconciliateInvoiceDto.payments": 1,
+    "SendBillingByEmailDto.emails": 1
+  },
+  "unitDocs": {
+    "Abby.Models.Common": [
+      "Records and constants that several groups use: the billing document of every type (TAbbyBillingDocument, the merge of ReadInvoiceDto, ReadEstimateDto, ReadAdvanceDto and ReadAssetDto, told apart by Type) with its lines, totals and customer; the contact records; the address, bank details and preferences of contacts and organizations; and the enumerations they share.",
+      "Amounts are integer cents (TAbbyCents): 1999 is 19.99 in the document's currency. A fraction where cents are expected raises EAbbyJson rather than being truncated. Billing dates are Unix seconds, other timestamps ISO 8601; both read as UTC, and as 0 when absent or null.",
+      "A read record keeps the object it was read from in Json. A value record (TAbbyAddress, TAbbyDiscount...) is both read (FromJson) and written (ToJson), and writes an optional field only when it is not empty. Country codes are ISO 3166-1 alpha-2 (\"FR\") and get no constants.",
+      "Inputs (T...Input): a field is sent once its property is assigned; Clear sends null where a body accepts it, Unset sends nothing again; To...Json raises EAbby before anything is sent for a required field left out, a field the body does not accept (the API rejects unknown properties) or a null it does not accept."
+    ],
+    "Abby.Models.Billings": [
+      "What only the routes every document type shares take: the lines of PATCH /v2/billing/<id>/lines (TAbbyLineInput, TAbbyUpdateLinesInput), the e-mail of send-by-email, and the bodies of the delivery address, bank details, display settings and title. The documents are TAbbyBillingDocument, in Abby.Models.Common.",
+      "A line without a product needs a VAT code (cAbbyVat*), unless it is a disbursement. A discount amount is in hundredths: 1000 is 10 % in percentage mode, 10.00 in amount mode."
+    ],
+    "Abby.Models.Payments": [
+      "The payments that reconcile a finalized invoice or advance: their amounts, in cents, must add up exactly to its Total.RemainingAmountWithTax.",
+      "receivedAt goes out as an ISO 8601 timestamp, as the docs show; the spec types it as a number in the answers, so TAbbyBillingPayment reads both."
+    ],
+    "Abby.Api.Billings": [
+      "The routes every document type shares: invoices, estimates, advances, credit notes and purchase orders.",
+      "Finalizing gives a document its legal number: it cannot be undone, and a finalized invoice can no longer be deleted. Abby has no sandbox: try the lifecycle on a company in test mode (TAbbyCompany.IsInTestMode). FinalizeChecked reads the document first and raises EAbbyNotFinalizable, with the unmet requirements, instead of sending the finalize.",
+      "None of the PATCH routes is resent after a server error or a lost connection (see TAbbyClient), since the API has no idempotency keys."
+    ],
+    "Abby.Api.Invoices": [
+      "A document is built in steps: Add makes an empty draft for a contact or an organization, Billings.UpdateLines sets its lines, Billings.Finalize numbers it. The typed routes answer with the same TAbbyBillingDocument as the shared ones."
+    ],
+    "Abby.Api.Payments": [
+      "Reconciling records the payments of a finalized invoice or advance and marks it paid. Their amounts must add up exactly to the document's Total.RemainingAmountWithTax; MarkAsPaid reads it and records one payment of that amount.",
+      "These POST routes are resent after a 429 only, never after a server error or a lost connection: a second reconciliation would record the payments twice."
+    ],
+    "Abby.Api.Contacts": [
+      "A contact is a person: a client of its own, or a member of an organization. Its ID is one of the two kinds of customerId a billing document takes. Always give List a page and a limit (100 at most): the route requires them, although the spec marks them optional."
+    ],
+    "Abby.Api.Organizations": [
+      "An organization is a client company, with its own contacts. Its ID is the other kind of customerId a billing document takes."
+    ],
+    "Abby.Api.Company": [
+      "GetMe returns the company the API key belongs to, the user who made the key, the company's preferences and its e-invoicing state. It is the cheapest way to check a key, and TAbbyCompany.IsInTestMode says whether documents may be finalized safely."
+    ],
+    "Abby.Api": [
+      "TAbbyApi is a TAbbyClient that also owns one resource object per API group:",
+      [
+        "Api := TAbbyApi.Create('suk_...');",
+        "try",
+        "  Me := Api.Company.GetMe;",
+        "  Draft := Api.Invoices.Add(ContactId);",
+        "  Lines := TAbbyUpdateLinesInput.Make;",
+        "  Lines.AddLine(TAbbyLineInput.Service('Consulting', 2, cAbbyUnitDay, 50000, cAbbyVatFr2000));",
+        "  Api.Billings.UpdateLines(Draft.Id, Lines);",
+        "  Api.Billings.FinalizeChecked(Draft.Id);",
+        "  Api.Billings.Download(Draft.Id, PdfStream);",
+        "finally",
+        "  Api.Free;",
+        "end;"
+      ],
+      "An application that wants to link only some groups can instead create a TAbbyClient and the group classes it needs (TAbbyCompanyApi...). This unit links the compiler's native transport (Abby.Http.Delphi or Abby.Http.Fpc), so that the default transport always exists."
+    ]
+  },
+  "groupDocs": {
+    "Billings": "The routes every document type shares.",
+    "Invoices": "What only invoices take.",
+    "Estimates": "Estimates and purchase orders.",
+    "Advances": "Down-payment invoices.",
+    "CreditNotes": "Credit notes, which the API calls assets.",
+    "Payments": "Reconciling payments with invoices and advances.",
+    "Customers": "The customer records of billing documents.",
+    "Catalog": "The products and services of the catalog.",
+    "Themes": "The look of billing documents.",
+    "ThemeAssets": "The images of billing themes.",
+    "EInvoicing": "Received e-invoices.",
+    "IncomeBook": "The income book (livre des recettes).",
+    "PurchaseRegister": "The purchase register.",
+    "AccountingAccounts": "The chart of accounts.",
+    "Transactions": "Bank transactions."
+  }
+}

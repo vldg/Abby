@@ -5,6 +5,7 @@ Status, 26 November 2026:
 - The defaults of section 10 were accepted.
 - Phase 1 is written and tested (branch `phase-1-core`): the copied core, the four transports, `Abby.Client` with Abby's retries and errors, API-key authentication, `TAbbyPageQuery`, the model readers (Unix seconds, cents, page envelope) and `GET /v2/company/me`. 120 tests pass on Delphi 13 Win32 and Win64, and 112 on FreePascal 3.2.2 Win64 (the Indy transport tests run under Delphi only). Its "done when" still lacks one real call to `/v2/company/me`, for want of an API key.
 - Phase 2 is written and tested (branch `phase-2-slice`, on top of phase 1): contacts, organizations, the billing documents (list, get, lines, finalize, PDF download, send by email, archive, delete), invoices (draft, general information) and payments (reconcile, list, mark as unpaid, `MarkAsPaid`). 165 tests pass on Delphi 13 Win32 and Win64, and 157 on FreePascal 3.2.2 Win64; one of them runs the whole invoice lifecycle on the simulated transport. Its "done when" still needs a company in test mode (decision 5). The slice follows the spec snapshot `Spec/abby-public.json`, version `1.130.0+b34f72a8b1f8`.
+- Phase 3 is written and tested (branch `phase-3-generator`, on top of phase 2): `Tools/Generator/generate.py` writes every model and resource unit, the phase 2 ones included, for the 147 live operations in 22 groups (197 records), and `Test.Abby.Generated` calls each operation on the simulated transport. The phase 2 tests pass against the generated code, with two small changes and the deviations listed in CLAUDE.md; `--check` is clean; 312 tests pass on Delphi 13 Win32 and Win64, and 304 on FreePascal 3.2.2 Win64. `Tools/diff_spec.py` found the live spec already at `1.130.0+eaa896cb6cee`, which changes only the `page` and `limit` parameters of `GET /incomeBook/items`.
 - CLAUDE.md describes the code as it is.
 
 Sources read on 26 November 2026:
@@ -152,6 +153,8 @@ POST and PATCH are never resent after a 5xx or a transport failure. Many PATCH r
 - `Api` is read-only. No secret is ever published or stored in the form file, and every setting change rebuilds the client.
 
 ## 5. Code generation
+
+As phase 3 wrote it, the generator takes Pennylane's naming helpers but not its writers: the shapes it reproduces are those of the Abby phase 2 code (per-body `To…Json` through one `BuildJson`, value records, flattened single-field bodies), which differ enough from Pennylane's that new writers were simpler. CLAUDE.md, under *Generator*, describes the rules and the config as they are. The plan was:
 
 - `Tools/Generator/generate.py` is forked from Pennylane. The Pascal writers for records, `FromJson`, inputs with field sets, resource classes and packages carry over. The spec reader is rewritten: named components and `$ref` instead of shape matching, `allOf` unwrapping, `oneOf` merging, number classification, and deprecation filtering.
 - `Tools/Generator/config.json` maps the 24 tags to 22 English groups. `Billing` and `Billings` become `Billings`, `asset` becomes `CreditNotes`, `Accounting billing-v2` becomes `Payments`, `Income book-v2` merges into `IncomeBook`, and so on. It also holds method names (operationIds such as `BillingController_downloadPDF_v2` become `Download`), parameters that are required in practice, number-class overrides and field renames.

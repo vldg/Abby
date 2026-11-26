@@ -4,13 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Delphi SDK for the **Abby** Public API (French invoicing and accounting SaaS for freelancers and micro-enterprises). Docs: https://docs.abby.fr (in French). Spec: https://api.abby.fr/api-docs/public.json (OpenAPI 3.0.0), with a snapshot in `Spec/abby-public.json` (version `1.130.0+b34f72a8b1f8`, read on 26 November 2026), the one the hand-written slice follows. `Readme.txt` holds the brief, in French. `Doc/SdkProposal.md` holds the analysis, the design, the six phases and the decisions (section 10, defaults accepted on 26 November 2026).
+A Delphi SDK for the **Abby** Public API (French invoicing and accounting SaaS for freelancers and micro-enterprises). Docs: https://docs.abby.fr (in French). Spec: https://api.abby.fr/api-docs/public.json (OpenAPI 3.0.0), with a snapshot in `Spec/abby-public.json` (version `1.130.0+b34f72a8b1f8`, read on 26 November 2026), the one the generator reads. `Readme.txt` holds the brief, in French. `Doc/SdkProposal.md` holds the analysis, the design, the six phases and the decisions (section 10, defaults accepted on 26 November 2026).
 
 The design and most of the core come from the sibling Pennylane SDK (`F:\Software\Components\Pennylane`), copied and renamed (`Pennylane.*` to `Abby.*`), not shared. Its `CLAUDE.md` explains choices this one does not repeat.
 
 **Phase 1 is written and tested** (26 November 2026, branch `phase-1-core`): the portable core, the four transports (native Delphi, FreePascal, Indy, simulated), the client pipeline with Abby's retry and error rules, API-key authentication, the page query, the model readers, and `GET /v2/company/me`. Its "done when" has one open point: no request has reached the real API yet, for lack of an API key.
 
 **Phase 2 is written and tested** (26 November 2026, branch `phase-2-slice`, on top of phase 1): contacts, organizations, the billing documents, invoices and payments, by hand, in the shape the generator must reproduce. A test runs the whole invoice lifecycle on the simulated transport. Its "done when" is open: the lifecycle has not run on a real company in test mode.
+
+**Phase 3 is written and tested** (26 November 2026, branch `phase-3-generator`, on top of phase 2): `Tools/Generator/generate.py` writes the models and resource classes of all 147 live operations in 22 groups from the spec snapshot, the phase 2 groups included, and `Test.Abby.Generated` calls every operation. The phase 2 tests run against the generated code, `--check` is clean, and every generated test passes: that is the phase's "done when", with the deviations listed under *Generator*.
 
 Requirements from the brief:
 
@@ -30,13 +32,13 @@ cmd /c '"C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" && msbui
 .\Test\Win32\Release\AbbyTests.exe
 ```
 
-- `/p:Platform=Win64` builds into `Test\Win64\Release`. As of phase 2, all 165 tests pass on both platforms.
+- `/p:Platform=Win64` builds into `Test\Win64\Release`. As of phase 3, all 312 tests pass on both platforms; 147 of them are the generated ones (`--suite=Generated`).
 - **Release** defines `CONSOLE_TESTRUNNER` and builds the console runner (`Test.Abby.Runner`), whose exit code is the number of errors plus failures. **Debug** builds DUnit's VCL `GUITestRunner`, for the IDE.
 - **One test or one group**: `--suite=<text>` keeps the tests whose path (`Suite\Class\Method`, case ignored) contains the text; it can be repeated, and `--exclude=<text>` wins over it. `--list` prints the selection. For example: `AbbyTests.exe --suite=Client\TestClient\Test429Backoff`.
 - No test reaches the network. The transport contract runs against a local server on `127.0.0.1` (Indy's under Delphi, fphttpserver's under FPC) with a port the system picks. Everything else runs on the simulated transport with a fake clock.
 - There is no linter and no CI.
 
-**FreePascal**: Lazarus 4.8 in `C:\lazarus`, with FPC 3.2.2. `Test\AbbyTestsFpc.lpr` runs the same test units through fpcunit's console runner, minus `Test.Abby.Runner` (DUnit's) and the Indy transport tests, so it has 157 tests instead of 165. Create `Test\fpc\units` before the first build: FPC does not create it.
+**FreePascal**: Lazarus 4.8 in `C:\lazarus`, with FPC 3.2.2. `Test\AbbyTestsFpc.lpr` runs the same test units through fpcunit's console runner, minus `Test.Abby.Runner` (DUnit's) and the Indy transport tests, so it has 304 tests instead of 312. Create `Test\fpc\units` before the first build: FPC does not create it.
 
 ```powershell
 C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe -B "-FuSource" "-FiSource" "-FUTest\fpc\units" "-FETest\fpc" Test\AbbyTestsFpc.lpr
@@ -52,9 +54,9 @@ C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe -B "-FuSource" "-FiSource" "-FUTes
 
 ## Architecture
 
-Units live in `Source/`, layered bottom-up. All are hand-written so far; the generator (phase 3) will write every `Abby.Models.<Group>` and `Abby.Api.<Group>` unit, the hand-written ones included, and rewrite `Abby.Api`.
+Units live in `Source/`, layered bottom-up. The units down to `Abby.Models.Base` are hand-written; everything after it is **generated**: never edit a unit whose first line says "Generated by Tools/Generator/generate.py".
 
-- `Abby.Types`: `EAbby`, UTF-8 and URL encoding, `TAbbyCents` with `AbbyCentsToCurrency` / `AbbyCurrencyToCents`, `TAbbyDecimal`, ISO 8601 dates, Unix seconds (`AbbyUnixToDateTime`), `IAbbyClock`.
+- `Abby.Types`: `EAbby`, UTF-8 and URL encoding, `AbbyPathSegment` (an encoded path segment, refused when empty), `TAbbyCents` with `AbbyCentsToCurrency` / `AbbyCurrencyToCents`, `TAbbyDecimal`, ISO 8601 dates, Unix seconds (`AbbyUnixToDateTime`), `IAbbyClock`.
 - `Abby.Json`: the SDK's own JSON DOM, `IAbbyJson` / `TAbbyJson`.
 - `Abby.Query`: `TAbbyPageQuery` (page, limit, repeated keys, date ranges).
 - `Abby.Http`: the transport contract and the registry. The adapters are `Abby.Http.Delphi`, `Abby.Http.Fpc` (FreePascal only), `Abby.Http.Indy` (both compilers; checked under Delphi only) and `Abby.Http.Simulated`.
@@ -62,12 +64,12 @@ Units live in `Source/`, layered bottom-up. All are hand-written so far; the gen
 - `Abby.Hash`: pure-Pascal SHA-256 and HMAC-SHA-256, constant-time compare. Not used yet; the webhooks (phase 4) and PKCE (phase 5) will need it.
 - `Abby.Client`: `TAbbyClient`, the pipeline, and `EAbbyApi`.
 - `Abby.Async`: `TAbbyAsync.Run`, one background thread per call, completion on the main thread through `Synchronize`. Not used by the SDK yet; the component (phase 6) will.
-- `Abby.Models.Base`: `TAbbyPageInfo` and the readers and writers the models call.
-- `Abby.Models.Common`: the locale, currency, payment method and sort constants, and `TAbbyAddress`, `TAbbyBankInformation`, `TAbbyClientPreferences`, which are both read and written.
-- One `Abby.Models.<Group>` and one `Abby.Api.<Group>` per group, written by hand in the shape the generator must reproduce: `Company` (`GET /v2/company/me`), `Contacts`, `Organizations`, `Billings` (the routes every document type shares: list, get, lines, finalize, download, send by email, archive, delete), `Invoices` (draft, general information) and `Payments` (reconcile, list, mark as unpaid). `Abby.Models.Invoices` holds only the invoice inputs: the invoice routes answer with the shared document record.
-- `Abby.Api`: `TAbbyApi`, a `TAbbyClient` that owns one object per group and links the native transport.
+- `Abby.Models.Base`: `TAbbyPageInfo` and the readers and writers the generated code calls (`AbbyJsonCents`, `AbbyJsonUnixTime`, `AbbyJsonMember`, `AbbyStrings`...).
+- `Abby.Models.Common` (generated): the records and constants several groups use, among them `TAbbyBillingDocument` with its lines, totals and customer, the contact records, `TAbbyAddress`, `TAbbyBankInformation`, `TAbbyDiscount`, `TAbbyMention`, and the locale, currency, payment method, unit, VAT and sort constants.
+- `Abby.Models.<Group>` and `Abby.Api.<Group>` (generated): one pair per group, 22 groups: `Company`, `Contacts`, `Organizations`, `Billings` (the routes every document type shares), `Invoices`, `Estimates`, `Advances`, `CreditNotes` (the API's assets), `Payments` (the API's accounting billing), `Customers`, `Catalog`, `Themes`, `ThemeAssets`, `EInvoicing`, `Opportunities`, `Tasks`, `Providers`, `PurchaseRegister`, `IncomeBook`, `AccountingAccounts`, `Transactions`, `Webhooks`.
+- `Abby.Api` (generated): `TAbbyApi`, a `TAbbyClient` that owns one object per group and links the native transport.
 
-Tests: `Test.Abby.ApiCase` is the base of the resource tests (`TApiTestCase`: a `TAbbyApi` on the simulated transport, `CheckBody` compares JSON bodies ignoring member order) and holds the shared payloads (`cContactJson`, `InvoiceJson`). `Test.Abby.Payments` also holds `TestLifecycle`.
+Tests: `Test.Abby.ApiCase` is the base of the resource tests (`TApiTestCase`: a `TAbbyApi` on the simulated transport, `CheckBody` compares JSON bodies ignoring member order) and holds the shared payloads (`cContactJson`, `InvoiceJson`). `Test.Abby.Payments` also holds `TestLifecycle`. `Test.Abby.Generated` is generated: one test per operation (see *Generator*).
 
 Rules that span units:
 
@@ -93,16 +95,60 @@ Rules that span units:
 - **Model readers** (`Abby.Models.Base`):
   - Billing dates are Unix seconds (`AbbyJsonUnixTime`), other timestamps ISO 8601 (`AbbyJsonTimestamp`), plain dates `YYYY-MM-DD` (`AbbyJsonDate`). All give a UTC `TDateTime`, and 0 when absent, null or unreadable.
   - `AbbyJsonCents` accepts `1999` and `1999.00`, and raises `EAbbyJson` on `19.99` rather than truncating it.
-  - Each record keeps its source object in `Json`, so a field the record does not carry can still be read.
-- **Billing documents**: the generic routes answer with one of `ReadInvoiceDto`, `ReadEstimateDto`, `ReadAdvanceDto` or `ReadAssetDto`, without a discriminator. `TAbbyBillingDocument` merges the four and is told apart by `Type`; the typed invoice routes return it too. The emitter, legal mentions, display settings, reminder, recurrence, parent, attachments and signature are not mapped yet and stay in `Json`.
-- **Inputs** (`T…Input`), Pennylane's model: one record per resource when its create and update bodies share their fields, with one `To…Json` per body; a field is sent once its property is assigned; `Clear` sends null where a body accepts it, `Unset` sends nothing again. `To…Json` raises `EAbby` before anything is sent for a required field left out, a field the body does not accept (the API rejects unknown properties) or a null it does not accept. Arrays are copied on assignment. Small bodies without optional semantics (`TAbbyUpdateLinesInput`, `TAbbySendByEmailInput`, `TAbbyPaymentInput`) are plain records.
+  - Each read record keeps its source object in `Json`, so a field the record does not carry can still be read.
+  - Every object field of a read record has a `Has<Name>` flag: the API sends null for objects the spec calls required (an organization's `deliveryAddress`).
+- **Billing documents**: the generic routes answer with one of `ReadInvoiceDto`, `ReadEstimateDto`, `ReadAdvanceDto` or `ReadAssetDto`, without a discriminator. `TAbbyBillingDocument` merges the four and is told apart by `Type`; the typed routes of every document type return it too. Its `Parent` and `Advances` would hold the record itself, so they stay `IAbbyJson`, read with `TAbbyBillingDocument.FromJson` and `AbbyBillingDocumentArrayFromJson`.
+- **Inputs** (`T…Input`), Pennylane's model: one record per resource when its create and update bodies share their fields (`Create<X>Dto` and `Update<X>Dto`), with one `To…Json` per body; a field is sent once its property is assigned; `Clear` sends null where a body accepts it, `Unset` sends nothing again; assigning a null `TAbbyDecimal` clears the field where a body accepts null, and raises elsewhere. `To…Json` raises `EAbby` before anything is sent for a required field left out, a field the body does not accept (the API rejects unknown properties), a null it does not accept, or too few items (`minItems` in the config). Arrays are copied on assignment.
+- **Value records** (`TAbbyAddress`, `TAbbyDiscount`, `TAbbyPaymentInput`, `TAbbyMention`…): an object written inside a body, whose optional fields can all say "absent" by their own value (empty string, null decimal, 0 date, `Has<Name>` False, empty array). Plain fields, `Make`, `FromJson`, and `ToJson`, which writes an optional field only when it is not empty, a required empty one as null where it is nullable, and raises otherwise. A nested body object with an optional number or Boolean is an input record instead.
+- **Single-field bodies** are flattened into an argument (`Billings.AddAttachment(AId, AFileId)`, `Payments.Reconcile(AId, APayments)`), unless the field accepts null; then the body is an input record with `Clear`.
+- **Path parameters** go through `AbbyPathSegment`, which encodes them and raises `EAbby` on an empty one before anything is sent.
 - **Lifecycle helpers**: `Billings.FinalizeChecked` reads the document and raises `EAbbyNotFinalizable` (with the unmet requirements) instead of sending the finalize; `Payments.MarkAsPaid` reads the invoice and reconciles one payment of `Total.RemainingAmountWithTax`. `TAbbyLineInput.Service` and `.Goods` take a VAT code: a line without a product needs one, unless it is a disbursement.
-- **Downloads** (`Billings.Download`): `Accept: application/pdf, application/json`, so that an error still comes as JSON; the bytes go to the caller's stream from its position; the file name comes from `Content-Disposition` (`AbbyContentDispositionFileName`, which prefers `filename*`, unescapes quoted strings and drops any directory part).
+- **Downloads** (`Billings.Download`, `EInvoicing.DownloadPdf`, `DownloadXml`): `Accept` lists the file's type and `application/json`, so that an error still comes as JSON; the bytes go to the caller's stream from its position; the file name comes from `Content-Disposition` (`AbbyContentDispositionFileName`, which prefers `filename*`, unescapes quoted strings and drops any directory part).
 - **Pagination**: `TAbbyPageQuery.Make(page, limit)`, `Next` returns a copy on the next page with the same parameters, and loops test `TAbbyPageInfo.HasNextPage`, since the docs leave `nextPage` unspecified on the last page. Arrays repeat their key (`AddValues`), and `SetRange` writes `range=<from>&range=<to>&rangeType=<field>`.
+- **Query arguments**: an operation with `page` or `limit`, more than two query parameters, or an optional one that is not a string takes a `TAbbyPageQuery` (its doc lists the parameters); a required parameter other than `page` and `limit` becomes a typed argument that replaces any value in the query (`Billings.List(ATest, AQuery)`). The others become string arguments that default to '' and are sent when not empty (`Download(AId, AStream, ALocale)`).
+
+## Generator
+
+Regenerate after any change to the spec, `config.json` or the extras, then build and run both test suites and commit the generated units with the change:
+
+```powershell
+python -I Tools\Generator\generate.py
+```
+
+```powershell
+python -I Tools\Generator\generate.py --check
+```
+
+- **`--check`** writes nothing; it exits 1 and names the units that differ from what would be generated, so a hand edit shows up. **`--out <folder>`** writes elsewhere, to look before replacing `Source/`.
+- It writes `Source/Abby.Models.*.pas`, `Source/Abby.Api.*.pas`, `Source/Abby.Api.pas` and `Test/Test.Abby.Generated.pas`, with LF line ends, and deletes the generated units it no longer produces (only files whose first line is its header).
+- Files: `generate.py` (the entry point), `spec_reader.py` (the spec into records, enums and operations), `pascal_writer.py` (the units), `test_writer.py` (the tests), `naming.py`, `config.json`, `extras/`.
+- **`Tools/diff_spec.py [<new file or URL>]`** compares the snapshot with a fresh copy (default: the live spec) by operation and by schema; exit 1 when they differ. On 26 November 2026 the live spec was already `1.130.0+eaa896cb6cee`, which changes only the `page` and `limit` parameters of `GET /incomeBook/items`.
+- **What the reader does**: it walks the live operations (deprecated ones and the `skip` list left out: the legacy webhook and purchase register routes), unwraps single-`$ref` `allOf`, merges a `oneOf` whose members share one record name, and gives each schema a record:
+  - Names: `Read<X>Dto` gives `<X>`; a `Create<X>Dto` and `Update<X>Dto` pair gives `<X>Input`; another body `<X>Input`; a written twin of a read schema (`LogoDto` beside `ReadLogoDto`) `<X>Input`. Two schemas that would get one name without the config saying so stop the generator.
+  - Roles: `read`, `value`, `input` or `page` (an object with `docs` and `totalDocs`), as described under the rules above.
+  - Numbers, since the spec types all of them `number`: Unix seconds for names ending in `At`, `Date` or starting with `date`, or a description that says timestamp; cents for a description that says cents, or a money name (`amount`, `price`, `…WithTax`, `remaining…`); `Int64` for counts and IDs; `TAbbyDecimal` otherwise. Strings with `format: date-time` are ISO 8601, date-like names without a format ISO or `YYYY-MM-DD` by their example.
+  - Placement: a record or enum that one group reaches goes to its unit, else to `Common`; a record held by a record of another unit goes to `Common` too.
+  - A record that would contain itself (a document's parent, a customer's parent) keeps that field as `IAbbyJson`.
+- **`config.json`**:
+  - `groups`: tag to group. `skip`: operationIds left out besides the deprecated ones.
+  - `records`: schema to record name; several schemas given one name are merged (the four documents, the five mentions, the three totals).
+  - `fields`: Pascal names, by JSON name, `Schema.json` or `Record.json` (`firstname` → `FirstName`, `tiersPrestation` → `ThirdPartyPayment`, the French `dateDebutEmploi` → `EmploymentStartDate`). `kinds`: forces a field's kind (`anytime`, `int64`, `decimal`, `json`…).
+  - `enums`: constant prefix, value names (`asset` → `CreditNote`), value docs, `skip` (country codes, URSSAF codes, French activity and tax lists). Numeric enums get no constants.
+  - `operations`: method `name`, `doc`, `custom` (left to the extras). `params`: argument names.
+  - `make`: the parameters of `Make` (`"field?"` is an optional one with a default; `[]` a parameterless one; `false` none). Without it, `Make` takes the required fields in schema order.
+  - `collections` (`UpdateLinesInput.lines` → `AddLine`), `fieldPrefixes` (`ContactInput` → `acf`), `minItems`, `homes` (force a record's group), `docs`, `unitDocs`, `groupDocs`, `bodyMethods`, `noFlatten`, `inputs`.
+- **Extras** (`Tools/Generator/extras/<Name>.pas`): hand-written Pascal copied into the generated code, in sections `//#interface`, `//#implementation`, and for a unit `//#const`, `//#types`, `//#uses`, `//#implementation-uses`. A file named after a type (`TAbbyLineInput`, `TAbbyBillingsApi`) goes inside it; one named after a unit (`Abby.Api.Billings`) at unit level. They hold `Service` and `Goods`, `TAbbyDiscount.Percentage` and `FixedAmount`, `AbbyRequirementsText`, `AbbyPaymentsTotal`, `EAbbyNotFinalizable` with `FinalizeChecked`, and `MarkAsPaid`. An extras file that matches nothing stops the generator.
+- **`Test.Abby.Generated`**: one test per operation. It plans a response built from the response record (the property examples where they fit the field's kind, typed placeholders elsewhere), calls the method with samples that fill every field each body accepts, and checks the method, the path, the required query arguments, that the body holds only declared members (or that there is none), and that the response was read.
+- **Where the generated code differs from the phase 2 hand-written code**, and the tests changed with it:
+  - Shared records moved to `Abby.Models.Common`: the billing document and its parts, the contact records.
+  - `TAbbyContactListItem.TiersPrestationState` is `ThirdPartyPayment.State`, and `HasTiersPrestation` is `HasThirdPartyPayment`.
+  - `TAbbyUpdateLinesInput` and `TAbbySendByEmailInput` are input records: `SetDiscount` is the `Discount` property, and an empty `Emails` is refused through `minItems`.
+  - The records carry every field of their schemas, nested objects as records (emitter, legal mentions, display settings, reminder, payment request, frequency…), and every object field of a read record has a `Has` flag.
+  - An empty path parameter raises on every route, with the message `The path parameter "<name>" is empty`.
 
 ## Portability
 
-The rules are Pennylane's, checked again on 26 November 2026 with FPC 3.2.2 for Win64: every portable unit builds, and the 157 tests that are not Delphi-only pass.
+The rules are Pennylane's, checked again on 26 November 2026 with FPC 3.2.2 for Win64: every portable unit builds, the generated ones included, and the 304 tests that are not Delphi-only pass.
 
 **Under FreePascal the SDK needs UTF-8 as the default code page.** A Lazarus application gets it from `LazUTF8`; a plain FPC program, the test runner included, calls `SetMultiByteConversionCodePage(CP_UTF8)`.
 

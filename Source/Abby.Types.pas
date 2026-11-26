@@ -118,6 +118,13 @@ function AbbyUrlEncode(const AText: string): string;
 ///   kept as it is.
 /// </summary>
 function AbbyUrlDecode(const AText: string): string;
+/// <summary>
+///   One segment of a request path: AValue percent-encoded. An empty value
+///   would call another route (DELETE /contact/ instead of /contact/(id)),
+///   so it is refused before anything is sent.
+/// </summary>
+/// <exception cref="EAbby">AValue is empty; AName says which parameter.</exception>
+function AbbyPathSegment(const AValue, AName: string): string;
 
 /// <summary>"YYYY-MM-DD", the format of the dates in queries (range) and some bodies.</summary>
 function AbbyDateToStr(ADate: TDateTime): string;
@@ -204,6 +211,13 @@ begin
   else
     Result := -1;
   end;
+end;
+
+function AbbyPathSegment(const AValue, AName: string): string;
+begin
+  if AValue = '' then
+    raise EAbby.CreateFmt('The path parameter "%s" is empty', [AName]);
+  Result := AbbyUrlEncode(AValue);
 end;
 
 function AbbyUrlDecode(const AText: string): string;
