@@ -41,6 +41,7 @@ type
     procedure TestEncodeForm;
     procedure TestSetHeaderReplaces;
     procedure TestRegistry;
+    procedure TestContentDispositionFileName;
   end;
 
 implementation
@@ -195,6 +196,27 @@ begin
   CheckEquals(2, Length(LRequest.Headers), 'Every header of that name is replaced');
   CheckEquals('application/json', LRequest.Header('Accept'));
   CheckEquals('1', LRequest.Header('x-other'));
+end;
+
+procedure TestHttpTypes.TestContentDispositionFileName;
+begin
+  CheckEquals('F-2026-001.pdf', AbbyContentDispositionFileName('attachment; filename="F-2026-001.pdf"'));
+  CheckEquals('plain.pdf', AbbyContentDispositionFileName('attachment;filename=plain.pdf'));
+  CheckEquals('a;b "c".pdf', AbbyContentDispositionFileName('attachment; filename="a;b \"c\".pdf"'),
+    'A quoted name keeps its ";" and its escaped quotes');
+  CheckEquals('a"; b.pdf', AbbyContentDispositionFileName('attachment; filename="a\"; b.pdf"; size=3'),
+    'An escaped quote does not end the quoted string');
+  CheckEquals('Facture ' + Utf8Text([$C3, $A9]) + '.pdf', AbbyContentDispositionFileName(
+    'attachment; filename="fallback.pdf"; filename*=UTF-8''''Facture%20%C3%A9.pdf'),
+    'filename* wins over filename');
+  CheckEquals('passwd', AbbyContentDispositionFileName('attachment; filename="../../etc/passwd"'),
+    'No directory part');
+  CheckEquals('x.pdf', AbbyContentDispositionFileName('attachment; filename=C:\temp\x.pdf'));
+  CheckEquals('x.pdf', AbbyContentDispositionFileName('attachment; filename="C:\\temp\\x.pdf"'),
+    'In a quoted string, a backslash is escaped');
+  CheckEquals('', AbbyContentDispositionFileName('attachment; filename=".."'));
+  CheckEquals('', AbbyContentDispositionFileName('inline'));
+  CheckEquals('', AbbyContentDispositionFileName(''));
 end;
 
 procedure TestHttpTypes.TestRegistry;

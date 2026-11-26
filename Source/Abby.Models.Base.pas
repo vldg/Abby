@@ -61,6 +61,11 @@ function AbbyRequireArray(const AJson: IAbbyJson; const AModel: string): IAbbyJs
 function AbbyJsonUnixTime(const AObject: IAbbyJson; const AName: string): TDateTime;
 /// <summary>An ISO 8601 member as a UTC TDateTime; 0 when absent, null or unreadable.</summary>
 function AbbyJsonTimestamp(const AObject: IAbbyJson; const AName: string): TDateTime;
+/// <summary>
+///   A member that the spec and the docs disagree on: a number reads as Unix
+///   seconds, a string as ISO 8601. 0 when absent, null or unreadable.
+/// </summary>
+function AbbyJsonAnyTime(const AObject: IAbbyJson; const AName: string): TDateTime;
 /// <summary>A YYYY-MM-DD member; 0 when absent, null or unreadable.</summary>
 function AbbyJsonDate(const AObject: IAbbyJson; const AName: string): TDateTime;
 /// <summary>An amount in cents; 0 when absent or null.</summary>
@@ -144,6 +149,19 @@ begin
   if Assigned(LValue) and (LValue.Kind = ajkString) then
     if not AbbyTryStrToTimestamp(LValue.AsString, Result) then
       Result := 0;
+end;
+
+function AbbyJsonAnyTime(const AObject: IAbbyJson; const AName: string): TDateTime;
+var
+  LValue: IAbbyJson;
+begin
+  Result := 0;
+  LValue := Present(AObject, AName);
+  if Assigned(LValue) and (LValue.Kind = ajkString) then
+    Result := AbbyJsonTimestamp(AObject, AName);
+  // A number, or a string of digits.
+  if Result = 0 then
+    Result := AbbyJsonUnixTime(AObject, AName);
 end;
 
 function AbbyJsonDate(const AObject: IAbbyJson; const AName: string): TDateTime;

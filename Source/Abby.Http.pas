@@ -177,6 +177,12 @@ function AbbyEncodeForm(const AFields: TAbbyHttpHeaderArray): string;
 procedure AbbyAddHeader(var AHeaders: TAbbyHttpHeaderArray; const AName, AValue: string);
 /// <summary>Value of a header in a list, ignoring case; repeated values joined by ", ".</summary>
 function AbbyFindHeader(const AHeaders: TAbbyHttpHeaderArray; const AName: string): string;
+/// <summary>
+///   The file name of a Content-Disposition header: filename*=UTF-8''...
+///   when present, else filename="...". Any directory part is dropped, so
+///   the name is safe to append to a folder. Empty when there is none.
+/// </summary>
+function AbbyContentDispositionFileName(const AValue: string): string;
 
 implementation
 
@@ -206,6 +212,96 @@ begin
         Result := AHeaders[I].Value
       else
         Result := Result + ', ' + AHeaders[I].Value;
+end;
+
+/// <summary>A quoted-string without its quotes and backslash escapes.</summary>
+function Unquote(const AText: string): string;
+var
+  I: Integer;
+begin
+  if (Length(AText) < 2) or (AText[1] <> '"') or (AText[Length(AText)] <> '"') then
+    Exit(AText);
+  Result := '';
+  I := 2;
+  while I < Length(AText) do
+  begin
+    if (AText[I] = '\') and (I + 1 < Length(AText)) then
+      Inc(I);
+    Result := Result + AText[I];
+    Inc(I);
+  end;
+end;
+
+function AbbyContentDispositionFileName(const AValue: string): string;
+var
+  LRest, LPart, LName, LValue, LPlain, LExtended: string;
+  LSplit, LQuote, I: Integer;
+  LQuoted: Boolean;
+begin
+  LPlain := '';
+  LExtended := '';
+  LRest := AValue;
+  while LRest <> '' do
+  begin
+    // Split on the next ";" outside a quoted string.
+    LSplit := 0;
+    LQuoted := False;
+    I := 1;
+    while I <= Length(LRest) do
+    begin
+      if LQuoted and (LRest[I] = '\') then
+        Inc(I)
+      else if LRest[I] = '"' then
+        LQuoted := not LQuoted
+      else if (LRest[I] = ';') and not LQuoted then
+      begin
+        LSplit := I;
+        Break;
+      end;
+      Inc(I);
+    end;
+    if LSplit = 0 then
+    begin
+      LPart := Trim(LRest);
+      LRest := '';
+    end
+    else
+    begin
+      LPart := Trim(Copy(LRest, 1, LSplit - 1));
+      LRest := Copy(LRest, LSplit + 1, MaxInt);
+    end;
+    LSplit := Pos('=', LPart);
+    if LSplit = 0 then
+      Continue;
+    LName := LowerCase(Trim(Copy(LPart, 1, LSplit - 1)));
+    LValue := Trim(Copy(LPart, LSplit + 1, MaxInt));
+    if LName = 'filename' then
+      LPlain := Unquote(LValue)
+    else if LName = 'filename*' then
+    begin
+      // charset'language'percent-encoded; only UTF-8 is expected.
+      LQuote := Pos('''', LValue);
+      if LQuote > 0 then
+      begin
+        LValue := Copy(LValue, LQuote + 1, MaxInt);
+        LQuote := Pos('''', LValue);
+        if LQuote > 0 then
+          LExtended := AbbyUrlDecode(Copy(LValue, LQuote + 1, MaxInt));
+      end;
+    end;
+  end;
+  if LExtended <> '' then
+    Result := LExtended
+  else
+    Result := LPlain;
+  for I := Length(Result) downto 1 do
+    if (Result[I] = '/') or (Result[I] = '\') then
+    begin
+      Result := Copy(Result, I + 1, MaxInt);
+      Break;
+    end;
+  if (Result = '.') or (Result = '..') then
+    Result := '';
 end;
 
 { TAbbyHttpHeader }

@@ -27,7 +27,13 @@ uses
   Test.Abby.Async,
   Test.Abby.Client,
   Test.Abby.Models,
-  Test.Abby.Company;
+  Test.Abby.Company,
+  Test.Abby.ApiCase,
+  Test.Abby.Contacts,
+  Test.Abby.Organizations,
+  Test.Abby.Billings,
+  Test.Abby.Invoices,
+  Test.Abby.Payments;
 
 var
   LRunner: TTestRunner;

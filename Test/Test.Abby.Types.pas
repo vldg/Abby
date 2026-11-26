@@ -23,6 +23,7 @@ type
   published
     procedure TestUtf8RoundTrip;
     procedure TestUrlEncode;
+    procedure TestUrlDecode;
     procedure TestDecimalParse;
     procedure TestDecimalToCurrency;
     procedure TestDecimalFromCurrency;
@@ -59,6 +60,16 @@ begin
   CheckEquals('a%20b%26c%3Dd%2F%C3%A9~-._', AbbyUrlEncode('a b&c=d/' + Utf8Text([$C3, $A9]) + '~-._'));
   CheckEquals('%5B%7B%22field%22%3A%22id%22%7D%5D', AbbyUrlEncode('[{"field":"id"}]'));
   CheckEquals('', AbbyUrlEncode(''));
+end;
+
+procedure TestTypes.TestUrlDecode;
+begin
+  CheckEquals('a b&c=d/' + Utf8Text([$C3, $A9]) + '~', AbbyUrlDecode('a%20b%26c%3Dd%2F%C3%A9~'));
+  CheckEquals('a+b', AbbyUrlDecode('a+b'), '"+" is not a space here');
+  CheckEquals('100%', AbbyUrlDecode('100%'), 'A truncated escape stays');
+  CheckEquals('%zz%4', AbbyUrlDecode('%zz%4'));
+  CheckEquals('%2f/', AbbyUrlDecode('%252f%2F'), 'Decoded once');
+  CheckEquals('', AbbyUrlDecode(''));
 end;
 
 procedure TestTypes.TestDecimalParse;

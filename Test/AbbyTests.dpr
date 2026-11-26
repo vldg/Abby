@@ -38,7 +38,13 @@ uses
   Test.Abby.Async in 'Test.Abby.Async.pas',
   Test.Abby.Client in 'Test.Abby.Client.pas',
   Test.Abby.Models in 'Test.Abby.Models.pas',
-  Test.Abby.Company in 'Test.Abby.Company.pas';
+  Test.Abby.Company in 'Test.Abby.Company.pas',
+  Test.Abby.ApiCase in 'Test.Abby.ApiCase.pas',
+  Test.Abby.Contacts in 'Test.Abby.Contacts.pas',
+  Test.Abby.Organizations in 'Test.Abby.Organizations.pas',
+  Test.Abby.Billings in 'Test.Abby.Billings.pas',
+  Test.Abby.Invoices in 'Test.Abby.Invoices.pas',
+  Test.Abby.Payments in 'Test.Abby.Payments.pas';
 
 begin
   {$WARN SYMBOL_PLATFORM OFF}

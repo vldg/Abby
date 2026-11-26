@@ -9,6 +9,12 @@ unit Abby.Api;
     Api := TAbbyApi.Create('suk_...');
     try
       Me := Api.Company.GetMe;
+      Draft := Api.Invoices.Add(ContactId);
+      Lines := TAbbyUpdateLinesInput.Make;
+      Lines.AddLine(TAbbyLineInput.Service('Consulting', 2, cAbbyUnitDay, 50000, cAbbyVatFr2000));
+      Api.Billings.UpdateLines(Draft.Id, Lines);
+      Api.Billings.FinalizeChecked(Draft.Id);
+      Api.Billings.Download(Draft.Id, PdfStream);
     finally
       Api.Free;
     end;
@@ -27,18 +33,30 @@ unit Abby.Api;
 interface
 
 uses
-  Abby.Http, Abby.Auth, Abby.Client, Abby.Api.Company;
+  Abby.Http, Abby.Auth, Abby.Client, Abby.Api.Company, Abby.Api.Contacts,
+  Abby.Api.Organizations, Abby.Api.Billings, Abby.Api.Invoices, Abby.Api.Payments;
 
 type
   TAbbyApi = class(TAbbyClient)
   private
     FCompany: TAbbyCompanyApi;
+    FContacts: TAbbyContactsApi;
+    FOrganizations: TAbbyOrganizationsApi;
+    FBillings: TAbbyBillingsApi;
+    FInvoices: TAbbyInvoicesApi;
+    FPayments: TAbbyPaymentsApi;
   public
     constructor Create(const AAuth: IAbbyAuth; const ATransport: IAbbyHttpTransport = nil); overload;
     /// <summary>A client authenticated by an API key kept in memory.</summary>
     constructor Create(const AApiKey: string; const ATransport: IAbbyHttpTransport = nil); overload;
     destructor Destroy; override;
     property Company: TAbbyCompanyApi read FCompany;
+    property Contacts: TAbbyContactsApi read FContacts;
+    property Organizations: TAbbyOrganizationsApi read FOrganizations;
+    /// <summary>The routes every document type shares.</summary>
+    property Billings: TAbbyBillingsApi read FBillings;
+    property Invoices: TAbbyInvoicesApi read FInvoices;
+    property Payments: TAbbyPaymentsApi read FPayments;
   end;
 
 implementation
@@ -54,6 +72,11 @@ constructor TAbbyApi.Create(const AAuth: IAbbyAuth; const ATransport: IAbbyHttpT
 begin
   inherited Create(AAuth, ATransport);
   FCompany := TAbbyCompanyApi.Create(Self);
+  FContacts := TAbbyContactsApi.Create(Self);
+  FOrganizations := TAbbyOrganizationsApi.Create(Self);
+  FBillings := TAbbyBillingsApi.Create(Self);
+  FInvoices := TAbbyInvoicesApi.Create(Self);
+  FPayments := TAbbyPaymentsApi.Create(Self);
 end;
 
 constructor TAbbyApi.Create(const AApiKey: string; const ATransport: IAbbyHttpTransport);
@@ -63,6 +86,11 @@ end;
 
 destructor TAbbyApi.Destroy;
 begin
+  FPayments.Free;
+  FInvoices.Free;
+  FBillings.Free;
+  FOrganizations.Free;
+  FContacts.Free;
   FCompany.Free;
   inherited;
 end;

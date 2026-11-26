@@ -4,11 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Delphi SDK for the **Abby** Public API (French invoicing and accounting SaaS for freelancers and micro-enterprises). Docs: https://docs.abby.fr (in French). Spec: https://api.abby.fr/api-docs/public.json (OpenAPI 3.0.0). `Readme.txt` holds the brief, in French. `Doc/SdkProposal.md` holds the analysis, the design, the six phases and the decisions (section 10, defaults accepted on 26 November 2026).
+A Delphi SDK for the **Abby** Public API (French invoicing and accounting SaaS for freelancers and micro-enterprises). Docs: https://docs.abby.fr (in French). Spec: https://api.abby.fr/api-docs/public.json (OpenAPI 3.0.0), with a snapshot in `Spec/abby-public.json` (version `1.130.0+b34f72a8b1f8`, read on 26 November 2026), the one the hand-written slice follows. `Readme.txt` holds the brief, in French. `Doc/SdkProposal.md` holds the analysis, the design, the six phases and the decisions (section 10, defaults accepted on 26 November 2026).
 
 The design and most of the core come from the sibling Pennylane SDK (`F:\Software\Components\Pennylane`), copied and renamed (`Pennylane.*` to `Abby.*`), not shared. Its `CLAUDE.md` explains choices this one does not repeat.
 
 **Phase 1 is written and tested** (26 November 2026, branch `phase-1-core`): the portable core, the four transports (native Delphi, FreePascal, Indy, simulated), the client pipeline with Abby's retry and error rules, API-key authentication, the page query, the model readers, and `GET /v2/company/me`. Its "done when" has one open point: no request has reached the real API yet, for lack of an API key.
+
+**Phase 2 is written and tested** (26 November 2026, branch `phase-2-slice`, on top of phase 1): contacts, organizations, the billing documents, invoices and payments, by hand, in the shape the generator must reproduce. A test runs the whole invoice lifecycle on the simulated transport. Its "done when" is open: the lifecycle has not run on a real company in test mode.
 
 Requirements from the brief:
 
@@ -28,13 +30,13 @@ cmd /c '"C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" && msbui
 .\Test\Win32\Release\AbbyTests.exe
 ```
 
-- `/p:Platform=Win64` builds into `Test\Win64\Release`. As of phase 1, all 120 tests pass on both platforms.
+- `/p:Platform=Win64` builds into `Test\Win64\Release`. As of phase 2, all 165 tests pass on both platforms.
 - **Release** defines `CONSOLE_TESTRUNNER` and builds the console runner (`Test.Abby.Runner`), whose exit code is the number of errors plus failures. **Debug** builds DUnit's VCL `GUITestRunner`, for the IDE.
 - **One test or one group**: `--suite=<text>` keeps the tests whose path (`Suite\Class\Method`, case ignored) contains the text; it can be repeated, and `--exclude=<text>` wins over it. `--list` prints the selection. For example: `AbbyTests.exe --suite=Client\TestClient\Test429Backoff`.
 - No test reaches the network. The transport contract runs against a local server on `127.0.0.1` (Indy's under Delphi, fphttpserver's under FPC) with a port the system picks. Everything else runs on the simulated transport with a fake clock.
 - There is no linter and no CI.
 
-**FreePascal**: Lazarus 4.8 in `C:\lazarus`, with FPC 3.2.2. `Test\AbbyTestsFpc.lpr` runs the same test units through fpcunit's console runner, minus `Test.Abby.Runner` (DUnit's) and the Indy transport tests, so it has 112 tests instead of 120. Create `Test\fpc\units` before the first build: FPC does not create it.
+**FreePascal**: Lazarus 4.8 in `C:\lazarus`, with FPC 3.2.2. `Test\AbbyTestsFpc.lpr` runs the same test units through fpcunit's console runner, minus `Test.Abby.Runner` (DUnit's) and the Indy transport tests, so it has 157 tests instead of 165. Create `Test\fpc\units` before the first build: FPC does not create it.
 
 ```powershell
 C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe -B "-FuSource" "-FiSource" "-FUTest\fpc\units" "-FETest\fpc" Test\AbbyTestsFpc.lpr
@@ -50,7 +52,7 @@ C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe -B "-FuSource" "-FiSource" "-FUTes
 
 ## Architecture
 
-Units live in `Source/`, layered bottom-up. All are hand-written so far; the generator (phase 3) will add `Abby.Models.<Group>` and `Abby.Api.<Group>` units and rewrite `Abby.Api`.
+Units live in `Source/`, layered bottom-up. All are hand-written so far; the generator (phase 3) will write every `Abby.Models.<Group>` and `Abby.Api.<Group>` unit, the hand-written ones included, and rewrite `Abby.Api`.
 
 - `Abby.Types`: `EAbby`, UTF-8 and URL encoding, `TAbbyCents` with `AbbyCentsToCurrency` / `AbbyCurrencyToCents`, `TAbbyDecimal`, ISO 8601 dates, Unix seconds (`AbbyUnixToDateTime`), `IAbbyClock`.
 - `Abby.Json`: the SDK's own JSON DOM, `IAbbyJson` / `TAbbyJson`.
@@ -61,8 +63,11 @@ Units live in `Source/`, layered bottom-up. All are hand-written so far; the gen
 - `Abby.Client`: `TAbbyClient`, the pipeline, and `EAbbyApi`.
 - `Abby.Async`: `TAbbyAsync.Run`, one background thread per call, completion on the main thread through `Synchronize`. Not used by the SDK yet; the component (phase 6) will.
 - `Abby.Models.Base`: `TAbbyPageInfo` and the readers and writers the models call.
-- `Abby.Models.Company`, `Abby.Api.Company`: `GET /v2/company/me`, written by hand in the shape the generator must reproduce.
+- `Abby.Models.Common`: the locale, currency, payment method and sort constants, and `TAbbyAddress`, `TAbbyBankInformation`, `TAbbyClientPreferences`, which are both read and written.
+- One `Abby.Models.<Group>` and one `Abby.Api.<Group>` per group, written by hand in the shape the generator must reproduce: `Company` (`GET /v2/company/me`), `Contacts`, `Organizations`, `Billings` (the routes every document type shares: list, get, lines, finalize, download, send by email, archive, delete), `Invoices` (draft, general information) and `Payments` (reconcile, list, mark as unpaid). `Abby.Models.Invoices` holds only the invoice inputs: the invoice routes answer with the shared document record.
 - `Abby.Api`: `TAbbyApi`, a `TAbbyClient` that owns one object per group and links the native transport.
+
+Tests: `Test.Abby.ApiCase` is the base of the resource tests (`TApiTestCase`: a `TAbbyApi` on the simulated transport, `CheckBody` compares JSON bodies ignoring member order) and holds the shared payloads (`cContactJson`, `InvoiceJson`). `Test.Abby.Payments` also holds `TestLifecycle`.
 
 Rules that span units:
 
@@ -89,11 +94,15 @@ Rules that span units:
   - Billing dates are Unix seconds (`AbbyJsonUnixTime`), other timestamps ISO 8601 (`AbbyJsonTimestamp`), plain dates `YYYY-MM-DD` (`AbbyJsonDate`). All give a UTC `TDateTime`, and 0 when absent, null or unreadable.
   - `AbbyJsonCents` accepts `1999` and `1999.00`, and raises `EAbbyJson` on `19.99` rather than truncating it.
   - Each record keeps its source object in `Json`, so a field the record does not carry can still be read.
+- **Billing documents**: the generic routes answer with one of `ReadInvoiceDto`, `ReadEstimateDto`, `ReadAdvanceDto` or `ReadAssetDto`, without a discriminator. `TAbbyBillingDocument` merges the four and is told apart by `Type`; the typed invoice routes return it too. The emitter, legal mentions, display settings, reminder, recurrence, parent, attachments and signature are not mapped yet and stay in `Json`.
+- **Inputs** (`T…Input`), Pennylane's model: one record per resource when its create and update bodies share their fields, with one `To…Json` per body; a field is sent once its property is assigned; `Clear` sends null where a body accepts it, `Unset` sends nothing again. `To…Json` raises `EAbby` before anything is sent for a required field left out, a field the body does not accept (the API rejects unknown properties) or a null it does not accept. Arrays are copied on assignment. Small bodies without optional semantics (`TAbbyUpdateLinesInput`, `TAbbySendByEmailInput`, `TAbbyPaymentInput`) are plain records.
+- **Lifecycle helpers**: `Billings.FinalizeChecked` reads the document and raises `EAbbyNotFinalizable` (with the unmet requirements) instead of sending the finalize; `Payments.MarkAsPaid` reads the invoice and reconciles one payment of `Total.RemainingAmountWithTax`. `TAbbyLineInput.Service` and `.Goods` take a VAT code: a line without a product needs one, unless it is a disbursement.
+- **Downloads** (`Billings.Download`): `Accept: application/pdf, application/json`, so that an error still comes as JSON; the bytes go to the caller's stream from its position; the file name comes from `Content-Disposition` (`AbbyContentDispositionFileName`, which prefers `filename*`, unescapes quoted strings and drops any directory part).
 - **Pagination**: `TAbbyPageQuery.Make(page, limit)`, `Next` returns a copy on the next page with the same parameters, and loops test `TAbbyPageInfo.HasNextPage`, since the docs leave `nextPage` unspecified on the last page. Arrays repeat their key (`AddValues`), and `SetRange` writes `range=<from>&range=<to>&rangeType=<field>`.
 
 ## Portability
 
-The rules are Pennylane's, checked again on 26 November 2026 with FPC 3.2.2 for Win64: every portable unit builds, and the 112 tests that are not Delphi-only pass.
+The rules are Pennylane's, checked again on 26 November 2026 with FPC 3.2.2 for Win64: every portable unit builds, and the 157 tests that are not Delphi-only pass.
 
 **Under FreePascal the SDK needs UTF-8 as the default code page.** A Lazarus application gets it from `LazUTF8`; a plain FPC program, the test runner included, calls `SetMultiByteConversionCodePage(CP_UTF8)`.
 
@@ -116,5 +125,8 @@ The rules are Pennylane's, checked again on 26 November 2026 with FPC 3.2.2 for 
 
 - Base URL `https://api.abby.fr`, with no global version: each path carries its own prefix (`/v2/…`, `/v3/purchaseRegister…`, or none: `/contact`, `/organizations`, `/providers`…). There is no sandbox.
 - `Authorization: Bearer suk_…`. `GET /v2/company/me` checks a key and says, through `company.isInTestMode`, whether the company is in test mode.
-- Lists take `page` (from 1) and `limit`; send both, even where the spec marks them optional. `GET /v2/billings` requires `test=true|false`.
+- Lists take `page` (from 1) and `limit`; send both, even where the spec marks them optional. `GET /v2/billings` requires `test=true|false`; `Billings.List` takes it as an argument and replaces any `test` in the query.
+- A billing document is built in steps: `POST /v2/billing/invoice/<customerId>` makes an empty draft (no body), `PATCH /v2/billing/<id>/lines` replaces all its lines, `PATCH /v2/billing/<id>/finalize` numbers it. Reconciling (`POST /v2/accounting-billing/invoice/<id>/reconciliate`) needs payments that add up exactly to the remaining amount with tax.
+- Discount amounts are hundredths: `1000` is 10 % in `PERCENTAGE` mode and 10.00 in `AMOUNT` mode.
+- A payment's `receivedAt` goes out as ISO 8601 (as the docs show); the spec types it as a number in the answers, so `AbbyJsonAnyTime` reads both.
 - `Doc/SdkProposal.md` section 11 lists what the docs leave open: money units, timestamp units, the webhook signature, the OAuth endpoints, where an attachment's `fileId` comes from. Check those against a real account before relying on them.

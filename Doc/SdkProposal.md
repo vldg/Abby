@@ -4,6 +4,7 @@ Status, 26 November 2026:
 
 - The defaults of section 10 were accepted.
 - Phase 1 is written and tested (branch `phase-1-core`): the copied core, the four transports, `Abby.Client` with Abby's retries and errors, API-key authentication, `TAbbyPageQuery`, the model readers (Unix seconds, cents, page envelope) and `GET /v2/company/me`. 120 tests pass on Delphi 13 Win32 and Win64, and 112 on FreePascal 3.2.2 Win64 (the Indy transport tests run under Delphi only). Its "done when" still lacks one real call to `/v2/company/me`, for want of an API key.
+- Phase 2 is written and tested (branch `phase-2-slice`, on top of phase 1): contacts, organizations, the billing documents (list, get, lines, finalize, PDF download, send by email, archive, delete), invoices (draft, general information) and payments (reconcile, list, mark as unpaid, `MarkAsPaid`). 165 tests pass on Delphi 13 Win32 and Win64, and 157 on FreePascal 3.2.2 Win64; one of them runs the whole invoice lifecycle on the simulated transport. Its "done when" still needs a company in test mode (decision 5). The slice follows the spec snapshot `Spec/abby-public.json`, version `1.130.0+b34f72a8b1f8`.
 - CLAUDE.md describes the code as it is.
 
 Sources read on 26 November 2026:
@@ -66,7 +67,7 @@ The units live in `Source/`, layered bottom-up as in Pennylane. "Copied" means t
 | `Abby.Models.Common`, `Abby.Models.<Group>`, `Abby.Api.<Group>` | **generated** | One pair per group (section 5) |
 | `Abby.Api` | **generated** | `TAbbyApi`, a `TAbbyClient` that owns one object per group |
 
-Usage, in the style that phase 2 fixes:
+Usage, as phase 2 wrote it:
 
 ```pascal
 Abby := TAbbyApi.Create('suk_...');            // native transport by default
@@ -74,14 +75,17 @@ try
   Me := Abby.Company.GetMe;
   Draft := Abby.Invoices.Add(ContactId);        // empty draft
   Lines := TAbbyUpdateLinesInput.Make;
-  Lines.AddLine(TAbbyLineInput.Service('Consulting', 2, cAbbyUnitDay, 50000)); // 500.00 EUR
+  Lines.AddLine(TAbbyLineInput.Service('Consulting', 2, cAbbyUnitDay, 50000, cAbbyVatFr2000)); // 500.00 EUR
   Abby.Billings.UpdateLines(Draft.Id, Lines);
-  Abby.Billings.Finalize(Draft.Id);             // raises EAbby with the unmet requirements
+  Abby.Billings.FinalizeChecked(Draft.Id);      // raises EAbbyNotFinalizable with the unmet requirements
   Abby.Billings.Download(Draft.Id, PdfStream);
+  Abby.Payments.MarkAsPaid(Draft.Id, Date, cAbbyPaymentMethodTransfer); // one payment of what remains
 finally
   Abby.Free;
 end;
 ```
+
+`Finalize` is the plain call; `FinalizeChecked` reads the document first, at the cost of a second request, and sends nothing when it is not finalizable.
 
 ## 4. Key design choices
 
@@ -116,8 +120,8 @@ A cents field that receives a fraction raises `EAbby` instead of truncating, and
 
 ### 4.4 Models and inputs
 
-- One record per named response schema, read by `class function FromJson`. `Read…Dto` loses its prefix and suffix: `ReadInvoiceDto` becomes `TAbbyInvoice`.
-- One input record per named request schema: `CreateContactDto` becomes `TAbbyCreateContactInput`. Unlike Pennylane, there is no union of create and update bodies, since Abby names each body and they differ.
+- One record per named response schema, read by `class function FromJson`. `Read…Dto` loses its prefix and suffix: `ReadContactDto` becomes `TAbbyContact`. Schemas of the same shape share one record (`ContactOrganizationDto` and `ContactListOrganizationDto` give `TAbbyContactOrganization`), and the four document schemas give `TAbbyBillingDocument` (below), which the typed invoice routes return too.
+- Phase 2 settled the inputs on Pennylane's model after all: one input record per resource when its create and update bodies share their fields (`CreateContactDto` and `UpdateContactDto` give `TAbbyContactInput`, with `ToCreateJson` and `ToUpdateJson`), and one per body otherwise. Each `To…Json` knows the fields, required fields and nulls its body accepts, and raises before sending anything else. Abby's paired bodies differ only by a nullable field or one extra field, so a single record is simpler to fill and still sends exactly what each body accepts.
 - Pennylane's conventions carry over: assigned-field sets, `Clear` and `Unset`, `Has<Name>` for nullable objects, `&Type` for reserved words, enums as strings with constants, value semantics on arrays.
 - A single-`$ref` `allOf` is unwrapped to its target. A `oneOf` over the document types is merged into `TAbbyBillingDocument`.
 
@@ -226,3 +230,7 @@ Each decision has the default I would use if you just say go.
 8. **Required parameters** that the spec marks optional, beyond `page` and `limit` on `/contacts`.
 9. **Rate limits**: there is no published quota. Watch for 429s during live tests and tune the optional throttle.
 10. **Spec drift**: the version hash changed between two reads on 26 November 2026. Decide how often to rerun `diff_spec.py`.
+11. **Payment dates**: a payment's `receivedAt` is a string in `PaymentDto` (ISO 8601 in the docs) and a number in `ReadBillingPaymentDto`. The SDK writes ISO 8601 and reads both; check what a real answer holds.
+12. **Computed amounts**: whether `vatAmount`, `priceTotalTax` and the totals are always whole cents, or can carry a fraction of a cent (20 % of 19.99 is 399.8 cents). A fraction makes the read raise, by design (section 4.3); a real document will tell whether these fields need `TAbbyDecimal`.
+13. **PUT semantics**: whether `PUT /contact/<id>` and `PUT /organization/<id>` clear the fields a body leaves out, or keep them.
+14. **Download name**: whether `GET /v2/billing/<id>/download` sends a `Content-Disposition` file name.

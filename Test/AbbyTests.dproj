@@ -82,6 +82,12 @@
         <DCCReference Include="Test.Abby.Client.pas"/>
         <DCCReference Include="Test.Abby.Models.pas"/>
         <DCCReference Include="Test.Abby.Company.pas"/>
+        <DCCReference Include="Test.Abby.ApiCase.pas"/>
+        <DCCReference Include="Test.Abby.Contacts.pas"/>
+        <DCCReference Include="Test.Abby.Organizations.pas"/>
+        <DCCReference Include="Test.Abby.Billings.pas"/>
+        <DCCReference Include="Test.Abby.Invoices.pas"/>
+        <DCCReference Include="Test.Abby.Payments.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

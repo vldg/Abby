@@ -113,6 +113,11 @@ function AbbyUtf8Decode(const ABytes: TBytes; AStart, ACount: Integer): string; 
 ///   0-9 and "-._~" becomes %XX, space included (RFC 3986).
 /// </summary>
 function AbbyUrlEncode(const AText: string): string;
+/// <summary>
+///   Decodes %XX escapes as UTF-8; "+" stays "+". A malformed escape is
+///   kept as it is.
+/// </summary>
+function AbbyUrlDecode(const AText: string): string;
 
 /// <summary>"YYYY-MM-DD", the format of the dates in queries (range) and some bodies.</summary>
 function AbbyDateToStr(ADate: TDateTime): string;
@@ -188,6 +193,51 @@ begin
       Result := Result + Char(LByte)
     else
       Result := Result + '%' + cHexDigits[(LByte shr 4) + 1] + cHexDigits[(LByte and 15) + 1];
+end;
+
+function HexValue(AChar: Char): Integer;
+begin
+  case AChar of
+    '0'..'9': Result := Ord(AChar) - Ord('0');
+    'A'..'F': Result := Ord(AChar) - Ord('A') + 10;
+    'a'..'f': Result := Ord(AChar) - Ord('a') + 10;
+  else
+    Result := -1;
+  end;
+end;
+
+function AbbyUrlDecode(const AText: string): string;
+var
+  LSource, LBytes: TBytes;
+  I, LCount, LHigh, LLow: Integer;
+begin
+  LSource := AbbyUtf8Encode(AText);
+  LBytes := nil;
+  SetLength(LBytes, Length(LSource));
+  LCount := 0;
+  I := 0;
+  while I < Length(LSource) do
+  begin
+    LHigh := -1;
+    LLow := -1;
+    if (LSource[I] = Ord('%')) and (I + 2 < Length(LSource)) then
+    begin
+      LHigh := HexValue(Char(LSource[I + 1]));
+      LLow := HexValue(Char(LSource[I + 2]));
+    end;
+    if (LHigh >= 0) and (LLow >= 0) then
+    begin
+      LBytes[LCount] := Byte(LHigh * 16 + LLow);
+      Inc(I, 3);
+    end
+    else
+    begin
+      LBytes[LCount] := LSource[I];
+      Inc(I);
+    end;
+    Inc(LCount);
+  end;
+  Result := AbbyUtf8Decode(LBytes, 0, LCount);
 end;
 
 { Decimal }
