@@ -1,0 +1,29 @@
+# Delphi build output and IDE state
+/Test/Win32
+/Test/Win64
+/Package/*/Win32
+/Package/*/Win64
+/Demos/Lazarus/lib
+/Demos/Console/Win32
+/Demos/Console/AbbyConsoleDemo.exe
+/Demos/Vcl/Win32
+*.bpl
+*.dcp
+__history
+__recovery
+*.local
+*.identcache
+*.dsk
+*.~dsk
+*.stat
+*.tvsconfig
+*.dcu
+# FreePascal / Lazarus build output
+*.o
+*.ppu
+*.compiled
+/lib
+backup
+/Test/*.res
+/Test/fpc
+__pycache__
