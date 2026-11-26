@@ -12,6 +12,11 @@ unit Abby.Reg;
 
 interface
 
+{$IFNDEF FPC}
+// The palette icon of TAbby, drawn by Scripts/Build-ComponentIcons.ps1.
+{$R Abby.Reg.dcr}
+{$ENDIF}
+
 procedure Register;
 
 implementation

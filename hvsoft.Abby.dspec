@@ -18,7 +18,7 @@ metadata:
   repositoryUrl: https://github.com/vldg/Abby
   repositoryType: git
   icon: ./Resources/ComponentIcons/png/Abby-128.png
-  readme: ./Doc/Usage.md
+  readme: ./README.md
   tags:
     - abby
     - invoicing
@@ -41,6 +41,8 @@ templates:
       - src: ./LICENSE
       - src: ./Source/*.pas
       - src: ./Source/*.inc
+      - src: ./Source/*.dcr
+      - src: ./Source/*.rc
       - src: ./Package/$packageFolder$/*.dpk
       - src: ./Package/$packageFolder$/*.dproj
       - src: ./Package/$packageFolder$/*.res

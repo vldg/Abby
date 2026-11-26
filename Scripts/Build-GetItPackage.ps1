@@ -36,7 +36,7 @@ $licenseName = 'LICENSE.txt'
 $imageName = 'Abby.png'
 $modified = (git -C $repository log -1 --format=%cd --date=format:'%Y-%m-%d %H:%M:%S')
 # The package content: what the GetIt actions compile and what the IDE paths point to.
-$content = @('Source/', 'Package/', 'Doc/', 'LICENSE', 'version.txt')
+$content = @('Source/', 'Package/', 'Doc/', 'Resources/ComponentIcons/png', 'LICENSE', 'README.md', 'version.txt')
 $actionIds = @{ AddOptionPath = 1; RemoveOptionPath = 2; CompileProject = 6; InstallPackage = 7; UninstallPackage = 8; CleanProject = 29 }
 
 function ConvertTo-JsonString([string]$Value) {
