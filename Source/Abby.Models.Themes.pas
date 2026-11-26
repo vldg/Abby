@@ -102,7 +102,7 @@ type
     Id: string;
     PresetId: string;
     Url: string;
-    Size: TAbbyDecimal;
+    Size: Int64;
     /// <summary>The object this record was read from, for the fields it does not carry.</summary>
     Json: IAbbyJson;
     class function FromJson(const AJson: IAbbyJson): TAbbyLogo; static;
@@ -170,7 +170,7 @@ type
     AlternateRows: Boolean;
     ShowBorders: Boolean;
     ColoredHeader: Boolean;
-    BorderRadius: TAbbyDecimal;
+    BorderRadius: Int64;
     /// <summary>The object this record was read from, for the fields it does not carry.</summary>
     Json: IAbbyJson;
     class function FromJson(const AJson: IAbbyJson): TAbbyTable; static;
@@ -185,7 +185,7 @@ type
     Url: string;
     /// <summary>One of cAbbyThemeDecorationPosition*.</summary>
     Position: string;
-    Opacity: TAbbyDecimal;
+    Opacity: Int64;
     /// <summary>The object this record was read from, for the fields it does not carry.</summary>
     Json: IAbbyJson;
     class function FromJson(const AJson: IAbbyJson): TAbbyDecoration; static;
@@ -217,10 +217,10 @@ type
 
   /// <summary>(ReadMarginsDto)</summary>
   TAbbyMargins = record
-    Top: TAbbyDecimal;
-    Bottom: TAbbyDecimal;
-    Left: TAbbyDecimal;
-    Right: TAbbyDecimal;
+    Top: Int64;
+    Bottom: Int64;
+    Left: Int64;
+    Right: Int64;
     /// <summary>The object this record was read from, for the fields it does not carry.</summary>
     Json: IAbbyJson;
     class function FromJson(const AJson: IAbbyJson): TAbbyMargins; static;
@@ -244,7 +244,7 @@ type
     Items_: TAbbyLinkArray;
     /// <summary>One of cAbbyThemeHorizontalAlignment*.</summary>
     Alignment: string;
-    IconSize: TAbbyDecimal;
+    IconSize: Int64;
     /// <summary>The object this record was read from, for the fields it does not carry.</summary>
     Json: IAbbyJson;
     class function FromJson(const AJson: IAbbyJson): TAbbyLinks; static;
@@ -347,8 +347,8 @@ type
     /// <summary>Preset ID.</summary>
     PresetId: string;
     /// <summary>Size in pixels (40-250).</summary>
-    Size: TAbbyDecimal;
-    class function Make(const ASize: TAbbyDecimal): TAbbyLogoInput; static;
+    Size: Int64;
+    class function Make(ASize: Int64): TAbbyLogoInput; static;
     class function FromJson(const AJson: IAbbyJson): TAbbyLogoInput; static;
     /// <exception cref="EAbby">A required field is missing.</exception>
     function ToJson: IAbbyJson;
@@ -367,8 +367,7 @@ type
     FBackground: string;
     FText: string;
     procedure Assign(AField: TAbbyColorsField);
-    function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyColorsFields): IAbbyJson;
+    function BuildJson(const AOperation: string; const AAllowed, ARequired: TAbbyColorsFields): IAbbyJson;
     procedure SetPrimary(const AValue: string);
     procedure SetBackground(const AValue: string);
     procedure SetText(const AValue: string);
@@ -418,8 +417,7 @@ type
     FTitleFont: TAbbyFontInput;
     FTableFont: TAbbyFontInput;
     procedure Assign(AField: TAbbyTypographyField);
-    function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyTypographyFields): IAbbyJson;
+    function BuildJson(const AOperation: string; const AAllowed, ARequired: TAbbyTypographyFields): IAbbyJson;
     procedure SetMainFont(const AValue: TAbbyFontInput);
     procedure SetTitleFont(const AValue: TAbbyFontInput);
     procedure SetTableFont(const AValue: TAbbyFontInput);
@@ -466,22 +464,20 @@ type
     FAlternateRows: Boolean;
     FShowBorders: Boolean;
     FColoredHeader: Boolean;
-    FBorderRadius: TAbbyDecimal;
+    FBorderRadius: Int64;
     procedure Assign(AField: TAbbyTableField);
-    function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyTableFields): IAbbyJson;
+    function BuildJson(const AOperation: string; const AAllowed, ARequired: TAbbyTableFields): IAbbyJson;
     procedure SetColumns(const AValue: TAbbyColumnInputArray);
     procedure SetAlternateRows(AValue: Boolean);
     procedure SetShowBorders(AValue: Boolean);
     procedure SetColoredHeader(AValue: Boolean);
-    procedure SetBorderRadius(const AValue: TAbbyDecimal);
+    procedure SetBorderRadius(AValue: Int64);
   public
     /// <summary>Nothing assigned.</summary>
     class function Empty: TAbbyTableInput; static;
     /// <summary>The required fields assigned.</summary>
     class function Make(const AColumns: TAbbyColumnInputArray;
-      AAlternateRows, AShowBorders, AColoredHeader: Boolean;
-      const ABorderRadius: TAbbyDecimal): TAbbyTableInput; static;
+      AAlternateRows, AShowBorders, AColoredHeader: Boolean; ABorderRadius: Int64): TAbbyTableInput; static;
     /// <summary>Sends nothing for this field.</summary>
     procedure Unset(AField: TAbbyTableField);
     function AssignedFields: TAbbyTableFields;
@@ -497,7 +493,7 @@ type
     /// <summary>Color the header row.</summary>
     property ColoredHeader: Boolean read FColoredHeader write SetColoredHeader;
     /// <summary>Border radius (0-25).</summary>
-    property BorderRadius: TAbbyDecimal read FBorderRadius write SetBorderRadius;
+    property BorderRadius: Int64 read FBorderRadius write SetBorderRadius;
   end;
 
   TAbbyTableInputArray = array of TAbbyTableInput;
@@ -511,8 +507,8 @@ type
     /// <summary>One of cAbbyThemeDecorationPosition*.</summary>
     Position: string;
     /// <summary>Opacity percentage (0-100).</summary>
-    Opacity: TAbbyDecimal;
-    class function Make(const APosition: string; const AOpacity: TAbbyDecimal): TAbbyDecorationInput; static;
+    Opacity: Int64;
+    class function Make(const APosition: string; AOpacity: Int64): TAbbyDecorationInput; static;
     class function FromJson(const AJson: IAbbyJson): TAbbyDecorationInput; static;
     /// <exception cref="EAbby">A required field is missing.</exception>
     function ToJson: IAbbyJson;
@@ -552,22 +548,21 @@ type
   TAbbyMarginsInput = record
   private
     FAssigned: TAbbyMarginsFields;
-    FTop: TAbbyDecimal;
-    FBottom: TAbbyDecimal;
-    FLeft: TAbbyDecimal;
-    FRight: TAbbyDecimal;
+    FTop: Int64;
+    FBottom: Int64;
+    FLeft: Int64;
+    FRight: Int64;
     procedure Assign(AField: TAbbyMarginsField);
-    function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyMarginsFields): IAbbyJson;
-    procedure SetTop(const AValue: TAbbyDecimal);
-    procedure SetBottom(const AValue: TAbbyDecimal);
-    procedure SetLeft(const AValue: TAbbyDecimal);
-    procedure SetRight(const AValue: TAbbyDecimal);
+    function BuildJson(const AOperation: string; const AAllowed, ARequired: TAbbyMarginsFields): IAbbyJson;
+    procedure SetTop(AValue: Int64);
+    procedure SetBottom(AValue: Int64);
+    procedure SetLeft(AValue: Int64);
+    procedure SetRight(AValue: Int64);
   public
     /// <summary>Nothing assigned.</summary>
     class function Empty: TAbbyMarginsInput; static;
     /// <summary>The required fields assigned.</summary>
-    class function Make(const ATop, ABottom, ALeft, ARight: TAbbyDecimal): TAbbyMarginsInput; static;
+    class function Make(ATop, ABottom, ALeft, ARight: Int64): TAbbyMarginsInput; static;
     /// <summary>Sends nothing for this field.</summary>
     procedure Unset(AField: TAbbyMarginsField);
     function AssignedFields: TAbbyMarginsFields;
@@ -575,13 +570,13 @@ type
     /// <exception cref="EAbby">A required field is missing, or a field or null is not accepted.</exception>
     function ToJson: IAbbyJson;
     /// <summary>Top margin (0-150).</summary>
-    property Top: TAbbyDecimal read FTop write SetTop;
+    property Top: Int64 read FTop write SetTop;
     /// <summary>Bottom margin (0-150).</summary>
-    property Bottom: TAbbyDecimal read FBottom write SetBottom;
+    property Bottom: Int64 read FBottom write SetBottom;
     /// <summary>Left margin (0-150).</summary>
-    property Left: TAbbyDecimal read FLeft write SetLeft;
+    property Left: Int64 read FLeft write SetLeft;
     /// <summary>Right margin (0-150).</summary>
-    property Right: TAbbyDecimal read FRight write SetRight;
+    property Right: Int64 read FRight write SetRight;
   end;
 
   TAbbyMarginsInputArray = array of TAbbyMarginsInput;
@@ -606,9 +601,9 @@ type
     /// <summary>One of cAbbyThemeHorizontalAlignment*.</summary>
     Alignment: string;
     /// <summary>Icon size (8-64px).</summary>
-    IconSize: TAbbyDecimal;
+    IconSize: Int64;
     class function Make(const AItems_: TAbbyLinkInputArray; const AAlignment: string;
-      const AIconSize: TAbbyDecimal): TAbbyLinksInput; static;
+      AIconSize: Int64): TAbbyLinksInput; static;
     class function FromJson(const AJson: IAbbyJson): TAbbyLinksInput; static;
     /// <exception cref="EAbby">A required field is missing.</exception>
     function ToJson: IAbbyJson;
@@ -999,7 +994,7 @@ begin
   Result.Id := LJson.GetString('id');
   Result.PresetId := LJson.GetString('presetId');
   Result.Url := LJson.GetString('url');
-  Result.Size := LJson.GetDecimal('size');
+  Result.Size := LJson.GetInt64('size');
   Result.Json := LJson;
 end;
 
@@ -1082,7 +1077,7 @@ begin
   Result.AlternateRows := LJson.GetBoolean('alternateRows');
   Result.ShowBorders := LJson.GetBoolean('showBorders');
   Result.ColoredHeader := LJson.GetBoolean('coloredHeader');
-  Result.BorderRadius := LJson.GetDecimal('borderRadius');
+  Result.BorderRadius := LJson.GetInt64('borderRadius');
   Result.Json := LJson;
 end;
 
@@ -1098,7 +1093,7 @@ begin
   Result.PresetId := LJson.GetString('presetId');
   Result.Url := LJson.GetString('url');
   Result.Position := LJson.GetString('position');
-  Result.Opacity := LJson.GetDecimal('opacity');
+  Result.Opacity := LJson.GetInt64('opacity');
   Result.Json := LJson;
 end;
 
@@ -1136,10 +1131,10 @@ var
 begin
   LJson := AbbyRequireObject(AJson, 'TAbbyMargins');
   Result := Default(TAbbyMargins);
-  Result.Top := LJson.GetDecimal('top');
-  Result.Bottom := LJson.GetDecimal('bottom');
-  Result.Left := LJson.GetDecimal('left');
-  Result.Right := LJson.GetDecimal('right');
+  Result.Top := LJson.GetInt64('top');
+  Result.Bottom := LJson.GetInt64('bottom');
+  Result.Left := LJson.GetInt64('left');
+  Result.Right := LJson.GetInt64('right');
   Result.Json := LJson;
 end;
 
@@ -1166,7 +1161,7 @@ begin
   Result := Default(TAbbyLinks);
   Result.Items_ := AbbyLinkArrayFromJson(LJson.GetArray('items'));
   Result.Alignment := LJson.GetString('alignment');
-  Result.IconSize := LJson.GetDecimal('iconSize');
+  Result.IconSize := LJson.GetInt64('iconSize');
   Result.Json := LJson;
 end;
 
@@ -1317,10 +1312,10 @@ begin
   Result := Default(TAbbyLogoInput);
   Result.Id := LJson.GetString('id');
   Result.PresetId := LJson.GetString('presetId');
-  Result.Size := LJson.GetDecimal('size');
+  Result.Size := LJson.GetInt64('size');
 end;
 
-class function TAbbyLogoInput.Make(const ASize: TAbbyDecimal): TAbbyLogoInput;
+class function TAbbyLogoInput.Make(ASize: Int64): TAbbyLogoInput;
 begin
   Result := Default(TAbbyLogoInput);
   Result.Size := ASize;
@@ -1333,10 +1328,7 @@ begin
     Result.PutString('id', Id);
   if PresetId <> '' then
     Result.PutString('presetId', PresetId);
-  if Size.IsNull then
-    raise EAbby.Create('TAbbyLogoInput: "size" is required')
-  else
-    Result.PutDecimal('size', Size);
+  Result.PutInt64('size', Size);
 end;
 
 { TAbbyColorsInput }
@@ -1370,7 +1362,7 @@ begin
 end;
 
 function TAbbyColorsInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyColorsFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyColorsFields): IAbbyJson;
 var
   LField: TAbbyColorsField;
 begin
@@ -1396,7 +1388,7 @@ end;
 function TAbbyColorsInput.ToJson: IAbbyJson;
 begin
   Result := BuildJson('PUT /v2/billing/theme/colors', [Low(TAbbyColorsField)..High(TAbbyColorsField)],
-    [acolPrimary, acolBackground, acolText], []);
+    [acolPrimary, acolBackground, acolText]);
 end;
 
 procedure TAbbyColorsInput.SetPrimary(const AValue: string);
@@ -1481,7 +1473,7 @@ begin
 end;
 
 function TAbbyTypographyInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyTypographyFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyTypographyFields): IAbbyJson;
 var
   LField: TAbbyTypographyField;
 begin
@@ -1508,8 +1500,7 @@ end;
 function TAbbyTypographyInput.ToJson: IAbbyJson;
 begin
   Result := BuildJson('PUT /v2/billing/theme/typography',
-    [Low(TAbbyTypographyField)..High(TAbbyTypographyField)], [atypMainFont, atypTitleFont, atypTableFont],
-    []);
+    [Low(TAbbyTypographyField)..High(TAbbyTypographyField)], [atypMainFont, atypTitleFont, atypTableFont]);
 end;
 
 procedure TAbbyTypographyInput.SetMainFont(const AValue: TAbbyFontInput);
@@ -1567,7 +1558,7 @@ begin
 end;
 
 class function TAbbyTableInput.Make(const AColumns: TAbbyColumnInputArray;
-  AAlternateRows, AShowBorders, AColoredHeader: Boolean; const ABorderRadius: TAbbyDecimal): TAbbyTableInput;
+  AAlternateRows, AShowBorders, AColoredHeader: Boolean; ABorderRadius: Int64): TAbbyTableInput;
 begin
   Result := Default(TAbbyTableInput);
   Result.Columns := AColumns;
@@ -1593,7 +1584,7 @@ begin
 end;
 
 function TAbbyTableInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyTableFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyTableFields): IAbbyJson;
 var
   LField: TAbbyTableField;
 begin
@@ -1612,7 +1603,7 @@ begin
       atabAlternateRows: Result.PutBoolean('alternateRows', FAlternateRows);
       atabShowBorders: Result.PutBoolean('showBorders', FShowBorders);
       atabColoredHeader: Result.PutBoolean('coloredHeader', FColoredHeader);
-      atabBorderRadius: Result.PutDecimal('borderRadius', FBorderRadius);
+      atabBorderRadius: Result.PutInt64('borderRadius', FBorderRadius);
     end;
   end;
 end;
@@ -1620,7 +1611,7 @@ end;
 function TAbbyTableInput.ToJson: IAbbyJson;
 begin
   Result := BuildJson('PUT /v2/billing/theme/table', [Low(TAbbyTableField)..High(TAbbyTableField)],
-    [atabColumns, atabAlternateRows, atabShowBorders, atabColoredHeader, atabBorderRadius], []);
+    [atabColumns, atabAlternateRows, atabShowBorders, atabColoredHeader, atabBorderRadius]);
 end;
 
 procedure TAbbyTableInput.SetColumns(const AValue: TAbbyColumnInputArray);
@@ -1647,10 +1638,8 @@ begin
   Assign(atabColoredHeader);
 end;
 
-procedure TAbbyTableInput.SetBorderRadius(const AValue: TAbbyDecimal);
+procedure TAbbyTableInput.SetBorderRadius(AValue: Int64);
 begin
-  if AValue.IsNull then
-    raise EAbby.Create('Table field "borderRadius" cannot be null');
   FBorderRadius := AValue;
   Assign(atabBorderRadius);
 end;
@@ -1666,11 +1655,10 @@ begin
   Result.Id := LJson.GetString('id');
   Result.PresetId := LJson.GetString('presetId');
   Result.Position := LJson.GetString('position');
-  Result.Opacity := LJson.GetDecimal('opacity');
+  Result.Opacity := LJson.GetInt64('opacity');
 end;
 
-class function TAbbyDecorationInput.Make(const APosition: string;
-  const AOpacity: TAbbyDecimal): TAbbyDecorationInput;
+class function TAbbyDecorationInput.Make(const APosition: string; AOpacity: Int64): TAbbyDecorationInput;
 begin
   Result := Default(TAbbyDecorationInput);
   Result.Position := APosition;
@@ -1688,10 +1676,7 @@ begin
     raise EAbby.Create('TAbbyDecorationInput: "position" is required')
   else
     Result.PutString('position', Position);
-  if Opacity.IsNull then
-    raise EAbby.Create('TAbbyDecorationInput: "opacity" is required')
-  else
-    Result.PutDecimal('opacity', Opacity);
+  Result.PutInt64('opacity', Opacity);
 end;
 
 { TAbbyFooterLogoInput }
@@ -1745,7 +1730,7 @@ begin
   Result := Default(TAbbyMarginsInput);
 end;
 
-class function TAbbyMarginsInput.Make(const ATop, ABottom, ALeft, ARight: TAbbyDecimal): TAbbyMarginsInput;
+class function TAbbyMarginsInput.Make(ATop, ABottom, ALeft, ARight: Int64): TAbbyMarginsInput;
 begin
   Result := Default(TAbbyMarginsInput);
   Result.Top := ATop;
@@ -1770,7 +1755,7 @@ begin
 end;
 
 function TAbbyMarginsInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyMarginsFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyMarginsFields): IAbbyJson;
 var
   LField: TAbbyMarginsField;
 begin
@@ -1786,10 +1771,10 @@ begin
       raise EAbby.CreateFmt('Margins field "%s" is not accepted by %s', [cMarginsFieldNames[LField],
         AOperation]);
     case LField of
-      amfTop: Result.PutDecimal('top', FTop);
-      amfBottom: Result.PutDecimal('bottom', FBottom);
-      amfLeft: Result.PutDecimal('left', FLeft);
-      amfRight: Result.PutDecimal('right', FRight);
+      amfTop: Result.PutInt64('top', FTop);
+      amfBottom: Result.PutInt64('bottom', FBottom);
+      amfLeft: Result.PutInt64('left', FLeft);
+      amfRight: Result.PutInt64('right', FRight);
     end;
   end;
 end;
@@ -1797,37 +1782,29 @@ end;
 function TAbbyMarginsInput.ToJson: IAbbyJson;
 begin
   Result := BuildJson('PUT /v2/billing/theme/margins', [Low(TAbbyMarginsField)..High(TAbbyMarginsField)],
-    [amfTop, amfBottom, amfLeft, amfRight], []);
+    [amfTop, amfBottom, amfLeft, amfRight]);
 end;
 
-procedure TAbbyMarginsInput.SetTop(const AValue: TAbbyDecimal);
+procedure TAbbyMarginsInput.SetTop(AValue: Int64);
 begin
-  if AValue.IsNull then
-    raise EAbby.Create('Margins field "top" cannot be null');
   FTop := AValue;
   Assign(amfTop);
 end;
 
-procedure TAbbyMarginsInput.SetBottom(const AValue: TAbbyDecimal);
+procedure TAbbyMarginsInput.SetBottom(AValue: Int64);
 begin
-  if AValue.IsNull then
-    raise EAbby.Create('Margins field "bottom" cannot be null');
   FBottom := AValue;
   Assign(amfBottom);
 end;
 
-procedure TAbbyMarginsInput.SetLeft(const AValue: TAbbyDecimal);
+procedure TAbbyMarginsInput.SetLeft(AValue: Int64);
 begin
-  if AValue.IsNull then
-    raise EAbby.Create('Margins field "left" cannot be null');
   FLeft := AValue;
   Assign(amfLeft);
 end;
 
-procedure TAbbyMarginsInput.SetRight(const AValue: TAbbyDecimal);
+procedure TAbbyMarginsInput.SetRight(AValue: Int64);
 begin
-  if AValue.IsNull then
-    raise EAbby.Create('Margins field "right" cannot be null');
   FRight := AValue;
   Assign(amfRight);
 end;
@@ -1874,11 +1851,11 @@ begin
   Result := Default(TAbbyLinksInput);
   Result.Items_ := AbbyLinkInputArrayFromJson(LJson.GetArray('items'));
   Result.Alignment := LJson.GetString('alignment');
-  Result.IconSize := LJson.GetDecimal('iconSize');
+  Result.IconSize := LJson.GetInt64('iconSize');
 end;
 
 class function TAbbyLinksInput.Make(const AItems_: TAbbyLinkInputArray; const AAlignment: string;
-  const AIconSize: TAbbyDecimal): TAbbyLinksInput;
+  AIconSize: Int64): TAbbyLinksInput;
 begin
   Result := Default(TAbbyLinksInput);
   Result.Items_ := Copy(AItems_);
@@ -1894,10 +1871,7 @@ begin
     raise EAbby.Create('TAbbyLinksInput: "alignment" is required')
   else
     Result.PutString('alignment', Alignment);
-  if IconSize.IsNull then
-    raise EAbby.Create('TAbbyLinksInput: "iconSize" is required')
-  else
-    Result.PutDecimal('iconSize', IconSize);
+  Result.PutInt64('iconSize', IconSize);
 end;
 
 { TAbbyThemeInput }

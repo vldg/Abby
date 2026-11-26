@@ -135,7 +135,7 @@ type
     FAmount: TAbbyCents;
     procedure Assign(AField: TAbbyAnnotateEntryField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyAnnotateEntryFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbyAnnotateEntryFields): IAbbyJson;
     procedure SetVatId(AValue: Int64);
     procedure SetAccountingAccountNumber(AValue: Int64);
     procedure SetIsPersonal(AValue: Boolean);
@@ -179,7 +179,7 @@ type
     FEntries: TAbbyAnnotateEntryArray;
     procedure Assign(AField: TAbbyPurchaseRegisterField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyPurchaseRegisterFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbyPurchaseRegisterFields): IAbbyJson;
     procedure SetValueDate(AValue: TDateTime);
     procedure SetPaymentMethodUsed(AValue: Integer);
     procedure SetOtherPaymentMethodUsed(const AValue: string);
@@ -420,7 +420,7 @@ begin
 end;
 
 function TAbbyAnnotateEntry.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyAnnotateEntryFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyAnnotateEntryFields): IAbbyJson;
 var
   LField: TAbbyAnnotateEntryField;
 begin
@@ -448,7 +448,7 @@ end;
 function TAbbyAnnotateEntry.ToJson: IAbbyJson;
 begin
   Result := BuildJson('TAbbyAnnotateEntry', [Low(TAbbyAnnotateEntryField)..High(TAbbyAnnotateEntryField)],
-    [aaeIsPersonal, aaeAmount], []);
+    [aaeIsPersonal, aaeAmount]);
 end;
 
 procedure TAbbyAnnotateEntry.SetVatId(AValue: Int64);
@@ -511,7 +511,7 @@ begin
 end;
 
 function TAbbyPurchaseRegisterInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyPurchaseRegisterFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyPurchaseRegisterFields): IAbbyJson;
 var
   LField: TAbbyPurchaseRegisterField;
 begin
@@ -545,14 +545,14 @@ function TAbbyPurchaseRegisterInput.ToUpdateJson: IAbbyJson;
 begin
   Result := BuildJson('PUT /v3/purchaseRegister',
     [Low(TAbbyPurchaseRegisterField)..High(TAbbyPurchaseRegisterField)], [apregValueDate,
-    apregPaymentMethodUsed, apregAmount, apregThirdPartyId, apregLabel, apregEntries], []);
+    apregPaymentMethodUsed, apregAmount, apregThirdPartyId, apregLabel, apregEntries]);
 end;
 
 function TAbbyPurchaseRegisterInput.ToCreateJson: IAbbyJson;
 begin
   Result := BuildJson('POST /v3/purchaseRegister',
     [Low(TAbbyPurchaseRegisterField)..High(TAbbyPurchaseRegisterField)], [apregValueDate,
-    apregPaymentMethodUsed, apregAmount, apregThirdPartyId, apregLabel, apregEntries], []);
+    apregPaymentMethodUsed, apregAmount, apregThirdPartyId, apregLabel, apregEntries]);
 end;
 
 procedure TAbbyPurchaseRegisterInput.SetValueDate(AValue: TDateTime);

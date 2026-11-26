@@ -91,6 +91,7 @@
         <DCCReference Include="Test.Abby.Generated.pas"/>
         <DCCReference Include="Test.Abby.Webhooks.pas"/>
         <DCCReference Include="Test.Abby.ThemeAssets.pas"/>
+        <DCCReference Include="Test.Abby.Component.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

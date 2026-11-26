@@ -136,8 +136,7 @@ type
     FReference: string;
     FStock: TAbbyDecimal;
     procedure Assign(AField: TAbbyProductField);
-    function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyProductFields): IAbbyJson;
+    function BuildJson(const AOperation: string; const AAllowed, ARequired: TAbbyProductFields): IAbbyJson;
     procedure SetType(const AValue: string);
     procedure SetUnit(const AValue: string);
     procedure SetDesignation(const AValue: string);
@@ -327,7 +326,7 @@ begin
 end;
 
 function TAbbyProductInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyProductFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyProductFields): IAbbyJson;
 var
   LField: TAbbyProductField;
 begin
@@ -363,13 +362,13 @@ end;
 function TAbbyProductInput.ToUpdateJson: IAbbyJson;
 begin
   Result := BuildJson('PUT /v2/catalog/product', [Low(TAbbyProductField)..High(TAbbyProductField)],
-    [aproType, aproUnit, aproDesignation, aproVatCode], []);
+    [aproType, aproUnit, aproDesignation, aproVatCode]);
 end;
 
 function TAbbyProductInput.ToCreateJson: IAbbyJson;
 begin
   Result := BuildJson('POST /v2/catalog/product', [Low(TAbbyProductField)..High(TAbbyProductField)],
-    [aproType, aproUnit, aproDesignation], []);
+    [aproType, aproUnit, aproDesignation]);
 end;
 
 procedure TAbbyProductInput.SetType(const AValue: string);

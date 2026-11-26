@@ -21,7 +21,7 @@ unit Abby.Api.Advances;
 interface
 
 uses
-  Abby.Types, Abby.Query, Abby.Client, Abby.Models.Advances, Abby.Models.Common;
+  Abby.Types, Abby.Client, Abby.Models.Advances, Abby.Models.Common;
 
 type
   TAbbyAdvancesApi = class
@@ -57,7 +57,7 @@ type
 implementation
 
 uses
-  SysUtils, Abby.Json, Abby.Models.Base;
+  Abby.Json;
 
 { TAbbyAdvancesApi }
 

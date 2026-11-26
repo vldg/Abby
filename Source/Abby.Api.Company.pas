@@ -20,7 +20,7 @@ unit Abby.Api.Company;
 interface
 
 uses
-  Abby.Types, Abby.Query, Abby.Client, Abby.Models.Company;
+  Abby.Types, Abby.Client, Abby.Models.Company;
 
 type
   TAbbyCompanyApi = class
@@ -34,9 +34,6 @@ type
   end;
 
 implementation
-
-uses
-  SysUtils, Abby.Json, Abby.Models.Base;
 
 { TAbbyCompanyApi }
 

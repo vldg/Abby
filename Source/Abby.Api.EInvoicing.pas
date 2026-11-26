@@ -40,7 +40,7 @@ type
 implementation
 
 uses
-  SysUtils, Abby.Json, Abby.Models.Base, Abby.Http;
+  SysUtils, Abby.Http;
 
 { TAbbyEInvoicingApi }
 

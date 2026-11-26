@@ -36,7 +36,7 @@ type
     FPreferences: TAbbyClientPreferences;
     procedure Assign(AField: TAbbyOrganizationField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyOrganizationFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbyOrganizationFields): IAbbyJson;
     procedure SetName(const AValue: string);
     procedure SetCommercialName(const AValue: string);
     procedure SetEmails(const AValue: TAbbyStringArray);
@@ -136,7 +136,7 @@ type
     FIsDefaultContact: Boolean;
     procedure Assign(AField: TAbbyOrganizationContactField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyOrganizationContactFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbyOrganizationContactFields): IAbbyJson;
     procedure SetFirstName(const AValue: string);
     procedure SetLastName(const AValue: string);
     procedure SetPhone(const AValue: string);
@@ -237,7 +237,7 @@ begin
 end;
 
 function TAbbyOrganizationInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyOrganizationFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyOrganizationFields): IAbbyJson;
 var
   LField: TAbbyOrganizationField;
 begin
@@ -271,13 +271,13 @@ end;
 function TAbbyOrganizationInput.ToCreateJson: IAbbyJson;
 begin
   Result := BuildJson('POST /organization', [Low(TAbbyOrganizationField)..High(TAbbyOrganizationField)],
-    [aofName], []);
+    [aofName]);
 end;
 
 function TAbbyOrganizationInput.ToUpdateJson: IAbbyJson;
 begin
   Result := BuildJson('PUT /organization', [Low(TAbbyOrganizationField)..High(TAbbyOrganizationField)],
-    [aofName], []);
+    [aofName]);
 end;
 
 procedure TAbbyOrganizationInput.SetName(const AValue: string);
@@ -410,7 +410,7 @@ begin
 end;
 
 function TAbbyOrganizationContactInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyOrganizationContactFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyOrganizationContactFields): IAbbyJson;
 var
   LField: TAbbyOrganizationContactField;
 begin
@@ -441,14 +441,13 @@ end;
 function TAbbyOrganizationContactInput.ToCreateJson: IAbbyJson;
 begin
   Result := BuildJson('POST /organization/contact', [aocFirstName, aocLastName, aocPhone, aocJobTitle,
-    aocEmails, aocNotes], [aocFirstName, aocLastName], []);
+    aocEmails, aocNotes], [aocFirstName, aocLastName]);
 end;
 
 function TAbbyOrganizationContactInput.ToUpdateJson: IAbbyJson;
 begin
   Result := BuildJson('PUT /organization/contact',
-    [Low(TAbbyOrganizationContactField)..High(TAbbyOrganizationContactField)], [aocFirstName, aocLastName],
-    []);
+    [Low(TAbbyOrganizationContactField)..High(TAbbyOrganizationContactField)], [aocFirstName, aocLastName]);
 end;
 
 procedure TAbbyOrganizationContactInput.SetFirstName(const AValue: string);

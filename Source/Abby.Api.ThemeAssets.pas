@@ -18,7 +18,7 @@ unit Abby.Api.ThemeAssets;
 interface
 
 uses
-  Abby.Types, Abby.Query, Abby.Client, Abby.Models.Common, Abby.Models.ThemeAssets, Classes;
+  Abby.Types, Abby.Client, Abby.Models.Common, Abby.Models.ThemeAssets, Classes;
 
 type
   TAbbyThemeAssetsApi = class
@@ -60,7 +60,7 @@ type
 implementation
 
 uses
-  SysUtils, Abby.Json, Abby.Models.Base, Abby.Http;
+  SysUtils, Abby.Models.Base, Abby.Http;
 
 { TAbbyThemeAssetsApi }
 

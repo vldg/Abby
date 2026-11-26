@@ -20,7 +20,7 @@ unit Abby.Api.CreditNotes;
 interface
 
 uses
-  Abby.Types, Abby.Query, Abby.Client, Abby.Models.Common, Abby.Models.CreditNotes;
+  Abby.Types, Abby.Client, Abby.Models.Common, Abby.Models.CreditNotes;
 
 type
   TAbbyCreditNotesApi = class
@@ -53,7 +53,7 @@ type
 implementation
 
 uses
-  SysUtils, Abby.Json, Abby.Models.Base;
+  Abby.Json;
 
 { TAbbyCreditNotesApi }
 

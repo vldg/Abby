@@ -588,16 +588,16 @@ begin
   Result := '{"id":"019c064c-c933-78c1-b748-4ecdf8753521","name":"Mon th\u00e8me personnalis\u00e9","st'
     + 'ructure":{"type":"standard","creatorName":"Abby","creatorDescription":"x","creatorImageUrl'
     + '":"/plans/mini_abby_free.svg","thumbnailUrl":"/billing/templates/template-1.png"},"logo":{'
-    + '"id":"x","presetId":"x","url":"x","size":1.5},"colors":{"primary":"x","background":"x","te'
-    + 'xt":"x","automaticSuggested":{"primary":"x","background":"x","text":"x"}},"typography":{"m'
-    + 'ainFont":{"name":"Roboto","size":"small"},"titleFont":{"name":"Roboto","size":"small"},"ta'
-    + 'bleFont":{"name":"Roboto","size":"small"}},"table":{"columns":[{"name":"number","active":t'
-    + 'rue}],"alternateRows":true,"showBorders":true,"coloredHeader":true,"borderRadius":1.5},"de'
-    + 'coration":{"id":"x","presetId":"x","url":"x","position":"top-left","opacity":1.5},"footer"'
-    + ':{"logos":[{"id":"x","presetId":"x","url":"x"}]},"margins":{"top":1.5,"bottom":1.5,"left":'
-    + '1.5,"right":1.5},"links":{"items":[{"icon":"x","url":"x"}],"alignment":"left","iconSize":1'
-    + '.5},"documentTypes":["estimate"],"createdAt":1617619200,"updatedAt":1617619200,"isDefault"'
-    + ':true,"lockedPaths":["x"]}';
+    + '"id":"x","presetId":"x","url":"x","size":1},"colors":{"primary":"x","background":"x","text'
+    + '":"x","automaticSuggested":{"primary":"x","background":"x","text":"x"}},"typography":{"mai'
+    + 'nFont":{"name":"Roboto","size":"small"},"titleFont":{"name":"Roboto","size":"small"},"tabl'
+    + 'eFont":{"name":"Roboto","size":"small"}},"table":{"columns":[{"name":"number","active":tru'
+    + 'e}],"alternateRows":true,"showBorders":true,"coloredHeader":true,"borderRadius":1},"decora'
+    + 'tion":{"id":"x","presetId":"x","url":"x","position":"top-left","opacity":1},"footer":{"log'
+    + 'os":[{"id":"x","presetId":"x","url":"x"}]},"margins":{"top":1,"bottom":1,"left":1,"right":'
+    + '1},"links":{"items":[{"icon":"x","url":"x"}],"alignment":"left","iconSize":1},"documentTyp'
+    + 'es":["estimate"],"createdAt":1617619200,"updatedAt":1617619200,"isDefault":true,"lockedPat'
+    + 'hs":["x"]}';
 end;
 
 function PayloadBillingThemeAssignments: string;
@@ -1475,7 +1475,7 @@ begin
   Result := Default(TAbbyLogoInput);
   Result.Id := 'x';
   Result.PresetId := 'x';
-  Result.Size := TAbbyDecimal.FromInt64(1);
+  Result.Size := 1;
 end;
 
 function SampleColorsInput: TAbbyColorsInput;
@@ -1522,7 +1522,7 @@ begin
   Result.AlternateRows := True;
   Result.ShowBorders := True;
   Result.ColoredHeader := True;
-  Result.BorderRadius := TAbbyDecimal.FromInt64(1);
+  Result.BorderRadius := 1;
 end;
 
 function SampleDecorationInput: TAbbyDecorationInput;
@@ -1531,7 +1531,7 @@ begin
   Result.Id := 'x';
   Result.PresetId := 'x';
   Result.Position := 'top-left';
-  Result.Opacity := TAbbyDecimal.FromInt64(1);
+  Result.Opacity := 1;
 end;
 
 function SampleFooterLogoInput: TAbbyFooterLogoInput;
@@ -1557,10 +1557,10 @@ end;
 function SampleMarginsInput: TAbbyMarginsInput;
 begin
   Result := TAbbyMarginsInput.Empty;
-  Result.Top := TAbbyDecimal.FromInt64(1);
-  Result.Bottom := TAbbyDecimal.FromInt64(1);
-  Result.Left := TAbbyDecimal.FromInt64(1);
-  Result.Right := TAbbyDecimal.FromInt64(1);
+  Result.Top := 1;
+  Result.Bottom := 1;
+  Result.Left := 1;
+  Result.Right := 1;
 end;
 
 function SampleLinkInput: TAbbyLinkInput;
@@ -1582,7 +1582,7 @@ begin
   Result := Default(TAbbyLinksInput);
   Result.Items_ := SampleLinkInputArray;
   Result.Alignment := 'left';
-  Result.IconSize := TAbbyDecimal.FromInt64(1);
+  Result.IconSize := 1;
 end;
 
 function SampleThemeInput: TAbbyThemeInput;

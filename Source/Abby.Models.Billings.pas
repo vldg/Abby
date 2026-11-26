@@ -323,7 +323,7 @@ type
     FInCopy: Boolean;
     procedure Assign(AField: TAbbySendByEmailField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbySendByEmailFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbySendByEmailFields): IAbbyJson;
     procedure SetEmails(const AValue: TAbbyStringArray);
     procedure SetSubject(const AValue: string);
     procedure SetContent(const AValue: string);
@@ -542,7 +542,7 @@ type
     FDiscount: TAbbyDiscount;
     procedure Assign(AField: TAbbyUpdateLinesField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyUpdateLinesFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbyUpdateLinesFields): IAbbyJson;
     procedure SetLines(const AValue: TAbbyLineInputArray);
     procedure SetDiscount(const AValue: TAbbyDiscount);
   public
@@ -580,7 +580,7 @@ type
     FPersonalServiceActivity: string;
     procedure Assign(AField: TAbbyMigrateSapProductLineField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyMigrateSapProductLineFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbyMigrateSapProductLineFields): IAbbyJson;
     procedure SetLineId(const AValue: string);
     procedure SetIgnore(AValue: Boolean);
     procedure SetQuantityUnit(const AValue: string);
@@ -631,7 +631,7 @@ type
     FDisplayEstimateNumber: Boolean;
     procedure Assign(AField: TAbbyDisplaySettingsField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyDisplaySettingsFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbyDisplaySettingsFields): IAbbyJson;
     procedure SetDisplayFullName(AValue: Boolean);
     procedure SetDisplayEmail(AValue: Boolean);
     procedure SetDisplayPhoneNumber(AValue: Boolean);
@@ -1085,7 +1085,7 @@ begin
 end;
 
 function TAbbySendByEmailInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbySendByEmailFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbySendByEmailFields): IAbbyJson;
 var
   LField: TAbbySendByEmailField;
 begin
@@ -1115,7 +1115,7 @@ end;
 function TAbbySendByEmailInput.ToJson: IAbbyJson;
 begin
   Result := BuildJson('POST /v2/billing/send-by-email',
-    [Low(TAbbySendByEmailField)..High(TAbbySendByEmailField)], [asbeEmails, asbeSubject, asbeContent], []);
+    [Low(TAbbySendByEmailField)..High(TAbbySendByEmailField)], [asbeEmails, asbeSubject, asbeContent]);
 end;
 
 procedure TAbbySendByEmailInput.SetEmails(const AValue: TAbbyStringArray);
@@ -1568,7 +1568,7 @@ begin
 end;
 
 function TAbbyUpdateLinesInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyUpdateLinesFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyUpdateLinesFields): IAbbyJson;
 var
   LField: TAbbyUpdateLinesField;
 begin
@@ -1594,7 +1594,7 @@ end;
 function TAbbyUpdateLinesInput.ToJson: IAbbyJson;
 begin
   Result := BuildJson('PATCH /v2/billing/lines', [Low(TAbbyUpdateLinesField)..High(TAbbyUpdateLinesField)],
-    [aulLines], []);
+    [aulLines]);
 end;
 
 procedure TAbbyUpdateLinesInput.SetLines(const AValue: TAbbyLineInputArray);
@@ -1638,7 +1638,7 @@ begin
 end;
 
 function TAbbyMigrateSapProductLine.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyMigrateSapProductLineFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyMigrateSapProductLineFields): IAbbyJson;
 var
   LField: TAbbyMigrateSapProductLineField;
 begin
@@ -1666,7 +1666,7 @@ end;
 function TAbbyMigrateSapProductLine.ToJson: IAbbyJson;
 begin
   Result := BuildJson('TAbbyMigrateSapProductLine',
-    [Low(TAbbyMigrateSapProductLineField)..High(TAbbyMigrateSapProductLineField)], [amsplLineId], []);
+    [Low(TAbbyMigrateSapProductLineField)..High(TAbbyMigrateSapProductLineField)], [amsplLineId]);
 end;
 
 procedure TAbbyMigrateSapProductLine.SetLineId(const AValue: string);
@@ -1716,7 +1716,7 @@ begin
 end;
 
 function TAbbyDisplaySettingsInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyDisplaySettingsFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyDisplaySettingsFields): IAbbyJson;
 var
   LField: TAbbyDisplaySettingsField;
 begin
@@ -1755,7 +1755,7 @@ begin
   Result := BuildJson('PATCH /v2/billing/display-settings',
     [Low(TAbbyDisplaySettingsField)..High(TAbbyDisplaySettingsField)], [adsDisplayFullName, adsDisplayEmail,
     adsDisplayPhoneNumber, adsDisplaySAPAgreement, adsDisplayLegalStatus, adsDisplayRequiredMentionsProduct,
-    adsDisplayMemberOfAnApprovedAssociation, adsDisplayAbbyLogo, adsDisplayTitle], []);
+    adsDisplayMemberOfAnApprovedAssociation, adsDisplayAbbyLogo, adsDisplayTitle]);
 end;
 
 procedure TAbbyDisplaySettingsInput.SetDisplayFullName(AValue: Boolean);

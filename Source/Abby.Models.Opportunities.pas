@@ -156,7 +156,7 @@ type
     FAfterRank: string;
     procedure Assign(AField: TAbbyOpportunityField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyOpportunityFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbyOpportunityFields): IAbbyJson;
     procedure SetName(const AValue: string);
     procedure SetDescription(const AValue: string);
     procedure SetDueDate(AValue: TDateTime);
@@ -366,7 +366,7 @@ begin
 end;
 
 function TAbbyOpportunityInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyOpportunityFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyOpportunityFields): IAbbyJson;
 var
   LField: TAbbyOpportunityField;
 begin
@@ -396,14 +396,13 @@ end;
 
 function TAbbyOpportunityInput.ToUpdateJson: IAbbyJson;
 begin
-  Result := BuildJson('PUT /v2/opportunity', [Low(TAbbyOpportunityField)..High(TAbbyOpportunityField)], [],
-    []);
+  Result := BuildJson('PUT /v2/opportunity', [Low(TAbbyOpportunityField)..High(TAbbyOpportunityField)], []);
 end;
 
 function TAbbyOpportunityInput.ToCreateJson: IAbbyJson;
 begin
   Result := BuildJson('POST /v2/opportunity', [Low(TAbbyOpportunityField)..High(TAbbyOpportunityField)],
-    [aoppName, aoppAmount, aoppCustomerId, aoppCategoryId], []);
+    [aoppName, aoppAmount, aoppCustomerId, aoppCategoryId]);
 end;
 
 procedure TAbbyOpportunityInput.SetName(const AValue: string);

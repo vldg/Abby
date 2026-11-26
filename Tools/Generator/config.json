@@ -39,7 +39,19 @@
     "DiscountLineDto.amount": "int64",
     "QueryTransactionDto.amount": "decimal",
     "commission": "decimal",
-    "lossOfValueChangeRate": "decimal"
+    "lossOfValueChangeRate": "decimal",
+    "size": "int64",
+    "iconSize": "int64",
+    "opacity": "int64",
+    "borderRadius": "int64",
+    "MarginsDto.top": "int64",
+    "MarginsDto.bottom": "int64",
+    "MarginsDto.left": "int64",
+    "MarginsDto.right": "int64",
+    "ReadMarginsDto.top": "int64",
+    "ReadMarginsDto.bottom": "int64",
+    "ReadMarginsDto.left": "int64",
+    "ReadMarginsDto.right": "int64"
   },
   "records": {
     "ReadInvoiceDto": "BillingDocument",

@@ -31,6 +31,7 @@ from naming import fail                      # noqa: E402
 from spec_reader import Model                # noqa: E402
 from pascal_writer import Writer, Extras, HEADER  # noqa: E402
 from test_writer import TestWriter           # noqa: E402
+from packages import write_packages          # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SPEC = os.path.join(ROOT, 'Spec', 'abby-public.json')
@@ -39,6 +40,8 @@ EXTRAS = os.path.join(HERE, 'extras')
 SOURCE = os.path.join(ROOT, 'Source')
 TEST = os.path.join(ROOT, 'Test')
 TEST_UNIT = 'Test.Abby.Generated.pas'
+LF = chr(10)
+CRLF = chr(13) + chr(10)
 
 
 def check_ascii(name, text):
@@ -68,6 +71,16 @@ def main(argv):
         targets[os.path.join(out or SOURCE, name)] = text
     if tests:
         targets[os.path.join(out or TEST, TEST_UNIT)] = tests
+    # The packages list every unit of Source/: the hand-written ones on disk
+    # (not those carrying the generated header) and the generated ones.
+    units = {name[:-4] for name in files}
+    for entry in os.listdir(SOURCE):
+        if entry.endswith('.pas'):
+            with open(os.path.join(SOURCE, entry), encoding='ascii', errors='replace') as handle:
+                if handle.read(len(HEADER)) != HEADER:
+                    units.add(entry[:-4])
+    for path, text in write_packages(out or ROOT, units).items():
+        targets[path] = text
     for path, text in targets.items():
         check_ascii(os.path.basename(path), text)
     # Generated units the generator no longer produces.
@@ -86,7 +99,7 @@ def main(argv):
             if os.path.exists(path):
                 with open(path, encoding='ascii', newline='') as handle:
                     current = handle.read().replace('\r\n', '\n')
-            if current != text:
+            if current != text.replace(CRLF, LF):
                 differ.append(os.path.relpath(path, ROOT))
         differ += [os.path.relpath(p, ROOT) + ' (stale)' for p in stale]
         if differ:
@@ -99,6 +112,7 @@ def main(argv):
     if out:
         os.makedirs(out, exist_ok=True)
     for path, text in targets.items():
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w', encoding='ascii', newline='\n') as handle:
             handle.write(text)
     for path in stale:

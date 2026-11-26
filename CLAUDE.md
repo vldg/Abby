@@ -16,6 +16,10 @@ The design and most of the core come from the sibling Pennylane SDK (`F:\Softwar
 
 **Phase 4 is written and tested** (26 November 2026, branch `phase-4-files-webhooks`, on top of phase 3): `ThemeAssets.UploadFile` (the two-step theme image upload), `Abby.Webhooks` (the delivery envelope and a signature check), and base64 in `Abby.Types`. Abby documents neither its signature scheme nor its retries; `Abby.Webhooks` checks the Standard Webhooks scheme, which the `whsec_` secret suggests. Its "done when", a real delivery of `Webhooks.SendTest` that verifies, needs an account.
 
+**Phase 5 (OAuth 2.0 with PKCE) is not built**: the proposal makes it conditional on decision 4, and nothing asked for an application serving other Abby users. The OAuth endpoints are undocumented anyway (`Doc/SdkProposal.md`, section 11).
+
+**Phase 6 is written** (26 November 2026, branch `phase-6-component`, on top of phase 4): the `TAbby` component (`Abby.Component`, registered by `Abby.Reg`), the Delphi and Lazarus packages, which the generator writes, the console, VCL and Lazarus demos, and `Doc/Usage.md`, whose samples compile. Both Delphi packages and both Lazarus packages build, the console demo exits with 2 without a key under both compilers, and the two GUI demos start. Its "done when" is open: installing the design-time packages in each IDE is a manual step, and running the demos with a key needs an account.
+
 Requirements from the brief:
 
 - **Everything in English**: identifiers, comments, messages, docs. The Abby docs and some API messages are in French; do not carry their wording into the code.
@@ -34,13 +38,13 @@ cmd /c '"C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" && msbui
 .\Test\Win32\Release\AbbyTests.exe
 ```
 
-- `/p:Platform=Win64` builds into `Test\Win64\Release`. As of phase 4, all 329 tests pass on both platforms; 147 of them are the generated ones (`--suite=Generated`).
+- `/p:Platform=Win64` builds into `Test\Win64\Release`. As of phase 6, all 338 tests pass on both platforms; 147 of them are the generated ones (`--suite=Generated`).
 - **Release** defines `CONSOLE_TESTRUNNER` and builds the console runner (`Test.Abby.Runner`), whose exit code is the number of errors plus failures. **Debug** builds DUnit's VCL `GUITestRunner`, for the IDE.
 - **One test or one group**: `--suite=<text>` keeps the tests whose path (`Suite\Class\Method`, case ignored) contains the text; it can be repeated, and `--exclude=<text>` wins over it. `--list` prints the selection. For example: `AbbyTests.exe --suite=Client\TestClient\Test429Backoff`.
 - No test reaches the network. The transport contract runs against a local server on `127.0.0.1` (Indy's under Delphi, fphttpserver's under FPC) with a port the system picks. Everything else runs on the simulated transport with a fake clock.
 - There is no linter and no CI.
 
-**FreePascal**: Lazarus 4.8 in `C:\lazarus`, with FPC 3.2.2. `Test\AbbyTestsFpc.lpr` runs the same test units through fpcunit's console runner, minus `Test.Abby.Runner` (DUnit's) and the Indy transport tests, so it has 321 tests instead of 329. Create `Test\fpc\units` before the first build: FPC does not create it.
+**FreePascal**: Lazarus 4.8 in `C:\lazarus`, with FPC 3.2.2. `Test\AbbyTestsFpc.lpr` runs the same test units through fpcunit's console runner, minus `Test.Abby.Runner` (DUnit's) and the Indy transport tests, so it has 330 tests instead of 338. Create `Test\fpc\units` before the first build: FPC does not create it.
 
 ```powershell
 C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe -B "-FuSource" "-FiSource" "-FUTest\fpc\units" "-FETest\fpc" Test\AbbyTestsFpc.lpr
@@ -54,25 +58,61 @@ C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe -B "-FuSource" "-FiSource" "-FUTes
 - `--suite=<ClassOrMethod>` runs one class or one test, and `--list` lists them.
 - The build gives one note, an unused `Probe` in `Test.Abby.Transport`, carried over from Pennylane.
 
+**Packages** (written by the generator, see *Generator*):
+
+- Delphi: `Package\370\AbbyRT.dpk` (runtime, requires `rtl`, holds `Abby.Http.Delphi`) and `AbbyDT.dpk` (design-time, requires `designide` and `AbbyRT`, holds `Abby.Reg`). They have no `.dproj`; the IDE makes one when it opens them. Build them with the compiler, keeping the output out of the IDE's own BPL folder (create `Win32\Release` first):
+
+```powershell
+cmd /c '"C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" && cd Package\370 && dcc32 -B -Q AbbyRT.dpk -U..\..\Source -I..\..\Source -NSSystem -N0.\Win32\Release -LE.\Win32\Release -LN.\Win32\Release && dcc32 -B -Q AbbyDT.dpk -U..\..\Source;.\Win32\Release -I..\..\Source -NSSystem -N0.\Win32\Release -LE.\Win32\Release -LN.\Win32\Release'
+```
+
+- Lazarus: `Package\Lazarus\abby.lpk` (runtime, requires FCL, holds `Abby.Http.Fpc`) and `abby_dt.lpk` (design-time, requires `abby` and IDEIntf; `Abby.Reg` has its register flag, so the palette gets `TAbby`). Neither holds `Abby.Http.Indy`, which needs Indy's packages.
+
+```powershell
+C:\lazarus\lazbuild.exe Package\Lazarus\abby.lpk
+```
+
+```powershell
+C:\lazarus\lazbuild.exe Package\Lazarus\abby_dt.lpk
+```
+
+- `lazbuild` leaves a `packagefiles.xml` in the working folder (ignored) and records both packages in the user's Lazarus configuration. It would rewrite `abby.pas` and `abby_dt.pas` if they differed from what it writes; the generator writes the same bytes (CRLF, uses lines of at most 80 columns), so `--check` stays clean after a build.
+
+**Demos**:
+
+- `Demos\Console\AbbyConsoleDemo.dpr`, one source for both compilers. Without `ABBY_API_KEY` it prints its usage and exits with 2: the smoke check a CI could run. With a key it only reads (the company, a page of contacts).
+
+```powershell
+cmd /c '"C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" && cd Demos\Console && dcc32 -B -Q AbbyConsoleDemo.dpr -U..\..\Source -I..\..\Source -NSSystem -N0.\Win32 -E.\Win32'
+```
+
+```powershell
+C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe -B "-FuSource" "-FiSource" "-FUDemos\Console\Win32\fpc" "-FEDemos\Console\Win32\fpc" Demos\Console\AbbyConsoleDemo.dpr
+```
+
+- `Demos\Vcl` (Delphi): `brcc32 -foAbbyVclDemo.res demo.rc`, then `dcc32 -B -Q AbbyVclDemo.dpr -U..\..\Source -I..\..\Source -NSSystem;Vcl;Winapi -N0.\Win32 -E.\Win32` in that folder. `Demos\Lazarus`: `lazbuild Demos\Lazarus\AbbyLazarusDemo.lpi`. Both run their requests through `RunAsync`, copy the key from the edit box on the main thread first, and queue the log lines to the memo, since `OnLog` and `OnGetApiKey` run on the sending thread. They were started and closed by hand; nothing drives their buttons.
+- Create the output folders first: `Demos\Console\Win32`, `Demos\Console\Win32\fpc`, `Demos\Vcl\Win32`, `Package\370\Win32\Release`. All build output is ignored.
+
 ## Architecture
 
 Units live in `Source/`, layered bottom-up. The units down to `Abby.Models.Base`, and `Abby.Webhooks`, are hand-written; the model and resource units are **generated**: never edit a unit whose first line says "Generated by Tools/Generator/generate.py".
 
-- `Abby.Types`: `EAbby`, UTF-8, URL and base64 encoding (`AbbyBase64Encode`, `AbbyBase64UrlEncode`, `AbbyBase64Decode`, which takes either alphabet, padded or not), `AbbyPathSegment` (an encoded path segment, refused when empty), `TAbbyCents` with `AbbyCentsToCurrency` / `AbbyCurrencyToCents`, `TAbbyDecimal`, ISO 8601 dates, Unix seconds (`AbbyUnixToDateTime`), `IAbbyClock`.
+- `Abby.Types`: `EAbby`, `AbbyStrings` (an open array as a `TAbbyStringArray`), UTF-8, URL and base64 encoding (`AbbyBase64Encode`, `AbbyBase64UrlEncode`, `AbbyBase64Decode`, which takes either alphabet, padded or not), `AbbyPathSegment` (an encoded path segment, refused when empty), `TAbbyCents` with `AbbyCentsToCurrency` / `AbbyCurrencyToCents`, `TAbbyDecimal`, ISO 8601 dates, Unix seconds (`AbbyUnixToDateTime`), `IAbbyClock`.
 - `Abby.Json`: the SDK's own JSON DOM, `IAbbyJson` / `TAbbyJson`.
 - `Abby.Query`: `TAbbyPageQuery` (page, limit, repeated keys, date ranges).
 - `Abby.Http`: the transport contract and the registry. The adapters are `Abby.Http.Delphi`, `Abby.Http.Fpc` (FreePascal only), `Abby.Http.Indy` (both compilers; checked under Delphi only) and `Abby.Http.Simulated`.
 - `Abby.Auth`: `IAbbyAuth` and `TAbbyApiKeyAuth`.
 - `Abby.Hash`: pure-Pascal SHA-256 and HMAC-SHA-256, constant-time compare, for `Abby.Webhooks` and, later, PKCE (phase 5).
 - `Abby.Client`: `TAbbyClient`, the pipeline, and `EAbbyApi`.
-- `Abby.Async`: `TAbbyAsync.Run`, one background thread per call, completion on the main thread through `Synchronize`. Not used by the SDK yet; the component (phase 6) will.
+- `Abby.Async`: `TAbbyAsync.Run`, one background thread per call, completion on the main thread through `Synchronize`, for `TAbby.RunAsync`.
 - `Abby.Models.Base`: `TAbbyPageInfo` and the readers and writers the generated code calls (`AbbyJsonCents`, `AbbyJsonUnixTime`, `AbbyJsonMember`, `AbbyStrings`...).
 - `Abby.Models.Common` (generated): the records and constants several groups use, among them `TAbbyBillingDocument` with its lines, totals and customer, the contact records, `TAbbyAddress`, `TAbbyBankInformation`, `TAbbyDiscount`, `TAbbyMention`, and the locale, currency, payment method, unit, VAT and sort constants.
 - `Abby.Models.<Group>` and `Abby.Api.<Group>` (generated): one pair per group, 22 groups: `Company`, `Contacts`, `Organizations`, `Billings` (the routes every document type shares), `Invoices`, `Estimates`, `Advances`, `CreditNotes` (the API's assets), `Payments` (the API's accounting billing), `Customers`, `Catalog`, `Themes`, `ThemeAssets`, `EInvoicing`, `Opportunities`, `Tasks`, `Providers`, `PurchaseRegister`, `IncomeBook`, `AccountingAccounts`, `Transactions`, `Webhooks`.
 - `Abby.Api` (generated): `TAbbyApi`, a `TAbbyClient` that owns one object per group and links the native transport.
+- `Abby.Component` (hand-written): `TAbby`, the non-visual component. Published `BaseURL`, `TransportName`, `TimeoutMs`, `MaxRetries`, `OnGetApiKey` (asked at each request, on the sending thread), `OnLog`, `OnError` (an `EAbby` from `RunAsync`, on the main thread); public `Api` (built at first use, scrapped by any setting change), `Client`, `Transport` (overrides the registry, for tests), `RunAsync`. No secret is published. `Abby.Reg` registers it on the *Abby* palette page, for the design-time packages only.
 - `Abby.Webhooks` (hand-written, above the models): `TAbbyWebhooks.ParseEvent`, `Verify`, `VerifyRequest`, `IsValid`, `Sign`, and `TAbbyWebhookEvent` with `ResourceId`, `Opportunity` and `Task`. The event constants are the generated `cAbbyWebhookEvent*`, plus `cAbbyWebhookEventTest`.
 
-Tests: `Test.Abby.ApiCase` is the base of the resource tests (`TApiTestCase`: a `TAbbyApi` on the simulated transport, `CheckBody` compares JSON bodies ignoring member order) and holds the shared payloads (`cContactJson`, `InvoiceJson`). `Test.Abby.Payments` also holds `TestLifecycle`. `Test.Abby.Generated` is generated: one test per operation (see *Generator*). `Test.Abby.Webhooks` holds the base64 tests and the Standard Webhooks example vector; `Test.Abby.ThemeAssets` the two-step upload.
+Tests: `Test.Abby.ApiCase` is the base of the resource tests (`TApiTestCase`: a `TAbbyApi` on the simulated transport, `CheckBody` compares JSON bodies ignoring member order) and holds the shared payloads (`cContactJson`, `InvoiceJson`). `Test.Abby.Payments` also holds `TestLifecycle`. `Test.Abby.Generated` is generated: one test per operation (see *Generator*). `Test.Abby.Webhooks` holds the base64 tests and the Standard Webhooks example vector; `Test.Abby.ThemeAssets` the two-step upload; `Test.Abby.Component` the component (key per request, settings, rebuild on change, transport by name, log, `RunAsync`).
 
 Rules that span units:
 
@@ -128,8 +168,8 @@ python -I Tools\Generator\generate.py --check
 ```
 
 - **`--check`** writes nothing; it exits 1 and names the units that differ from what would be generated, so a hand edit shows up. **`--out <folder>`** writes elsewhere, to look before replacing `Source/`.
-- It writes `Source/Abby.Models.*.pas`, `Source/Abby.Api.*.pas`, `Source/Abby.Api.pas` and `Test/Test.Abby.Generated.pas`, with LF line ends, and deletes the generated units it no longer produces (only files whose first line is its header).
-- Files: `generate.py` (the entry point), `spec_reader.py` (the spec into records, enums and operations), `pascal_writer.py` (the units), `test_writer.py` (the tests), `naming.py`, `config.json`, `extras/`.
+- It writes `Source/Abby.Models.*.pas`, `Source/Abby.Api.*.pas`, `Source/Abby.Api.pas`, `Test/Test.Abby.Generated.pas` and the four package files of `Package/` (from the units of `Source/`: every unit but `Abby.Reg`, which only the design-time packages hold, and `Abby.Http.Indy`; each compiler's native transport in its own package), with LF line ends (CRLF for the Lazarus main units), and deletes the generated units it no longer produces (only files whose first line is its header).
+- Files: `generate.py` (the entry point), `spec_reader.py` (the spec into records, enums and operations), `pascal_writer.py` (the units), `test_writer.py` (the tests), `packages.py` (the packages), `naming.py`, `config.json`, `extras/`.
 - **`Tools/diff_spec.py [<new file or URL>]`** compares the snapshot with a fresh copy (default: the live spec) by operation and by schema; exit 1 when they differ. On 26 November 2026 the live spec was already `1.130.0+eaa896cb6cee`, which changes only the `page` and `limit` parameters of `GET /incomeBook/items`.
 - **What the reader does**: it walks the live operations (deprecated ones and the `skip` list left out: the legacy webhook and purchase register routes), unwraps single-`$ref` `allOf`, merges a `oneOf` whose members share one record name, and gives each schema a record:
   - Names: `Read<X>Dto` gives `<X>`; a `Create<X>Dto` and `Update<X>Dto` pair gives `<X>Input`; another body `<X>Input`; a written twin of a read schema (`LogoDto` beside `ReadLogoDto`) `<X>Input`. Two schemas that would get one name without the config saying so stop the generator.
@@ -156,7 +196,7 @@ python -I Tools\Generator\generate.py --check
 
 ## Portability
 
-The rules are Pennylane's, checked again on 26 November 2026 with FPC 3.2.2 for Win64: every portable unit builds, the generated ones included, and the 321 tests that are not Delphi-only pass.
+The rules are Pennylane's, checked again on 26 November 2026 with FPC 3.2.2 for Win64: every portable unit builds, the generated ones included, and the 330 tests that are not Delphi-only pass.
 
 **Under FreePascal the SDK needs UTF-8 as the default code page.** A Lazarus application gets it from `LazUTF8`; a plain FPC program, the test runner included, calls `SetMultiByteConversionCodePage(CP_UTF8)`.
 

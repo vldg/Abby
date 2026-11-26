@@ -27,3 +27,10 @@ backup
 /Test/*.res
 /Test/fpc
 __pycache__
+# Lazarus build output and the file lazbuild leaves in the working folder
+/Package/Lazarus/lib
+/Demos/Lazarus/AbbyLazarusDemo.exe
+/Demos/Lazarus/*.res
+/Demos/Lazarus/*.lps
+/Demos/Console/Win32
+packagefiles.xml

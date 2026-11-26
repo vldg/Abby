@@ -63,7 +63,7 @@ type
 implementation
 
 uses
-  SysUtils, Abby.Json, Abby.Models.Base;
+  Abby.Json, Abby.Models.Base;
 
 { TAbbyOrganizationsApi }
 

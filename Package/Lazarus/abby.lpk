@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <Package Version="4">
+    <Name Value="abby"/>
+    <Type Value="RunTime"/>
+    <Author Value="Abby SDK"/>
+    <CompilerOptions>
+      <Version Value="11"/>
+      <SearchPaths>
+        <IncludeFiles Value="..\..\Source"/>
+        <OtherUnitFiles Value="..\..\Source"/>
+        <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)"/>
+      </SearchPaths>
+    </CompilerOptions>
+    <Description Value="The Abby SDK on FreePascal: the core, the generated models and resource classes, the TAbby component, the webhook helpers and the FreePascal transport (Abby.Http.Fpc). The Delphi and Indy transports are left out. Registration lives in abby_dt."/>
+    <Version Major="1"/>
+    <Files Count="59">
+      <Item1>
+        <Filename Value="..\..\Source\Abby.Api.pas"/>
+        <UnitName Value="Abby.Api"/>
+      </Item1>
+      <Item2>
+        <Filename Value="..\..\Source\Abby.Api.AccountingAccounts.pas"/>
+        <UnitName Value="Abby.Api.AccountingAccounts"/>
+      </Item2>
+      <Item3>
+        <Filename Value="..\..\Source\Abby.Api.Advances.pas"/>
+        <UnitName Value="Abby.Api.Advances"/>
+      </Item3>
+      <Item4>
+        <Filename Value="..\..\Source\Abby.Api.Billings.pas"/>
+        <UnitName Value="Abby.Api.Billings"/>
+      </Item4>
+      <Item5>
+        <Filename Value="..\..\Source\Abby.Api.Catalog.pas"/>
+        <UnitName Value="Abby.Api.Catalog"/>
+      </Item5>
+      <Item6>
+        <Filename Value="..\..\Source\Abby.Api.Company.pas"/>
+        <UnitName Value="Abby.Api.Company"/>
+      </Item6>
+      <Item7>
+        <Filename Value="..\..\Source\Abby.Api.Contacts.pas"/>
+        <UnitName Value="Abby.Api.Contacts"/>
+      </Item7>
+      <Item8>
+        <Filename Value="..\..\Source\Abby.Api.CreditNotes.pas"/>
+        <UnitName Value="Abby.Api.CreditNotes"/>
+      </Item8>
+      <Item9>
+        <Filename Value="..\..\Source\Abby.Api.Customers.pas"/>
+        <UnitName Value="Abby.Api.Customers"/>
+      </Item9>
+      <Item10>
+        <Filename Value="..\..\Source\Abby.Api.EInvoicing.pas"/>
+        <UnitName Value="Abby.Api.EInvoicing"/>
+      </Item10>
+      <Item11>
+        <Filename Value="..\..\Source\Abby.Api.Estimates.pas"/>
+        <UnitName Value="Abby.Api.Estimates"/>
+      </Item11>
+      <Item12>
+        <Filename Value="..\..\Source\Abby.Api.IncomeBook.pas"/>
+        <UnitName Value="Abby.Api.IncomeBook"/>
+      </Item12>
+      <Item13>
+        <Filename Value="..\..\Source\Abby.Api.Invoices.pas"/>
+        <UnitName Value="Abby.Api.Invoices"/>
+      </Item13>
+      <Item14>
+        <Filename Value="..\..\Source\Abby.Api.Opportunities.pas"/>
+        <UnitName Value="Abby.Api.Opportunities"/>
+      </Item14>
+      <Item15>
+        <Filename Value="..\..\Source\Abby.Api.Organizations.pas"/>
+        <UnitName Value="Abby.Api.Organizations"/>
+      </Item15>
+      <Item16>
+        <Filename Value="..\..\Source\Abby.Api.Payments.pas"/>
+        <UnitName Value="Abby.Api.Payments"/>
+      </Item16>
+      <Item17>
+        <Filename Value="..\..\Source\Abby.Api.Providers.pas"/>
+        <UnitName Value="Abby.Api.Providers"/>
+      </Item17>
+      <Item18>
+        <Filename Value="..\..\Source\Abby.Api.PurchaseRegister.pas"/>
+        <UnitName Value="Abby.Api.PurchaseRegister"/>
+      </Item18>
+      <Item19>
+        <Filename Value="..\..\Source\Abby.Api.Tasks.pas"/>
+        <UnitName Value="Abby.Api.Tasks"/>
+      </Item19>
+      <Item20>
+        <Filename Value="..\..\Source\Abby.Api.ThemeAssets.pas"/>
+        <UnitName Value="Abby.Api.ThemeAssets"/>
+      </Item20>
+      <Item21>
+        <Filename Value="..\..\Source\Abby.Api.Themes.pas"/>
+        <UnitName Value="Abby.Api.Themes"/>
+      </Item21>
+      <Item22>
+        <Filename Value="..\..\Source\Abby.Api.Transactions.pas"/>
+        <UnitName Value="Abby.Api.Transactions"/>
+      </Item22>
+      <Item23>
+        <Filename Value="..\..\Source\Abby.Api.Webhooks.pas"/>
+        <UnitName Value="Abby.Api.Webhooks"/>
+      </Item23>
+      <Item24>
+        <Filename Value="..\..\Source\Abby.Async.pas"/>
+        <UnitName Value="Abby.Async"/>
+      </Item24>
+      <Item25>
+        <Filename Value="..\..\Source\Abby.Auth.pas"/>
+        <UnitName Value="Abby.Auth"/>
+      </Item25>
+      <Item26>
+        <Filename Value="..\..\Source\Abby.Client.pas"/>
+        <UnitName Value="Abby.Client"/>
+      </Item26>
+      <Item27>
+        <Filename Value="..\..\Source\Abby.Component.pas"/>
+        <UnitName Value="Abby.Component"/>
+      </Item27>
+      <Item28>
+        <Filename Value="..\..\Source\Abby.Hash.pas"/>
+        <UnitName Value="Abby.Hash"/>
+      </Item28>
+      <Item29>
+        <Filename Value="..\..\Source\Abby.Http.pas"/>
+        <UnitName Value="Abby.Http"/>
+      </Item29>
+      <Item30>
+        <Filename Value="..\..\Source\Abby.Http.Fpc.pas"/>
+        <UnitName Value="Abby.Http.Fpc"/>
+      </Item30>
+      <Item31>
+        <Filename Value="..\..\Source\Abby.Http.Simulated.pas"/>
+        <UnitName Value="Abby.Http.Simulated"/>
+      </Item31>
+      <Item32>
+        <Filename Value="..\..\Source\Abby.Json.pas"/>
+        <UnitName Value="Abby.Json"/>
+      </Item32>
+      <Item33>
+        <Filename Value="..\..\Source\Abby.Models.AccountingAccounts.pas"/>
+        <UnitName Value="Abby.Models.AccountingAccounts"/>
+      </Item33>
+      <Item34>
+        <Filename Value="..\..\Source\Abby.Models.Advances.pas"/>
+        <UnitName Value="Abby.Models.Advances"/>
+      </Item34>
+      <Item35>
+        <Filename Value="..\..\Source\Abby.Models.Base.pas"/>
+        <UnitName Value="Abby.Models.Base"/>
+      </Item35>
+      <Item36>
+        <Filename Value="..\..\Source\Abby.Models.Billings.pas"/>
+        <UnitName Value="Abby.Models.Billings"/>
+      </Item36>
+      <Item37>
+        <Filename Value="..\..\Source\Abby.Models.Catalog.pas"/>
+        <UnitName Value="Abby.Models.Catalog"/>
+      </Item37>
+      <Item38>
+        <Filename Value="..\..\Source\Abby.Models.Common.pas"/>
+        <UnitName Value="Abby.Models.Common"/>
+      </Item38>
+      <Item39>
+        <Filename Value="..\..\Source\Abby.Models.Company.pas"/>
+        <UnitName Value="Abby.Models.Company"/>
+      </Item39>
+      <Item40>
+        <Filename Value="..\..\Source\Abby.Models.Contacts.pas"/>
+        <UnitName Value="Abby.Models.Contacts"/>
+      </Item40>
+      <Item41>
+        <Filename Value="..\..\Source\Abby.Models.CreditNotes.pas"/>
+        <UnitName Value="Abby.Models.CreditNotes"/>
+      </Item41>
+      <Item42>
+        <Filename Value="..\..\Source\Abby.Models.Customers.pas"/>
+        <UnitName Value="Abby.Models.Customers"/>
+      </Item42>
+      <Item43>
+        <Filename Value="..\..\Source\Abby.Models.EInvoicing.pas"/>
+        <UnitName Value="Abby.Models.EInvoicing"/>
+      </Item43>
+      <Item44>
+        <Filename Value="..\..\Source\Abby.Models.Estimates.pas"/>
+        <UnitName Value="Abby.Models.Estimates"/>
+      </Item44>
+      <Item45>
+        <Filename Value="..\..\Source\Abby.Models.IncomeBook.pas"/>
+        <UnitName Value="Abby.Models.IncomeBook"/>
+      </Item45>
+      <Item46>
+        <Filename Value="..\..\Source\Abby.Models.Invoices.pas"/>
+        <UnitName Value="Abby.Models.Invoices"/>
+      </Item46>
+      <Item47>
+        <Filename Value="..\..\Source\Abby.Models.Opportunities.pas"/>
+        <UnitName Value="Abby.Models.Opportunities"/>
+      </Item47>
+      <Item48>
+        <Filename Value="..\..\Source\Abby.Models.Organizations.pas"/>
+        <UnitName Value="Abby.Models.Organizations"/>
+      </Item48>
+      <Item49>
+        <Filename Value="..\..\Source\Abby.Models.Payments.pas"/>
+        <UnitName Value="Abby.Models.Payments"/>
+      </Item49>
+      <Item50>
+        <Filename Value="..\..\Source\Abby.Models.Providers.pas"/>
+        <UnitName Value="Abby.Models.Providers"/>
+      </Item50>
+      <Item51>
+        <Filename Value="..\..\Source\Abby.Models.PurchaseRegister.pas"/>
+        <UnitName Value="Abby.Models.PurchaseRegister"/>
+      </Item51>
+      <Item52>
+        <Filename Value="..\..\Source\Abby.Models.Tasks.pas"/>
+        <UnitName Value="Abby.Models.Tasks"/>
+      </Item52>
+      <Item53>
+        <Filename Value="..\..\Source\Abby.Models.ThemeAssets.pas"/>
+        <UnitName Value="Abby.Models.ThemeAssets"/>
+      </Item53>
+      <Item54>
+        <Filename Value="..\..\Source\Abby.Models.Themes.pas"/>
+        <UnitName Value="Abby.Models.Themes"/>
+      </Item54>
+      <Item55>
+        <Filename Value="..\..\Source\Abby.Models.Transactions.pas"/>
+        <UnitName Value="Abby.Models.Transactions"/>
+      </Item55>
+      <Item56>
+        <Filename Value="..\..\Source\Abby.Models.Webhooks.pas"/>
+        <UnitName Value="Abby.Models.Webhooks"/>
+      </Item56>
+      <Item57>
+        <Filename Value="..\..\Source\Abby.Query.pas"/>
+        <UnitName Value="Abby.Query"/>
+      </Item57>
+      <Item58>
+        <Filename Value="..\..\Source\Abby.Types.pas"/>
+        <UnitName Value="Abby.Types"/>
+      </Item58>
+      <Item59>
+        <Filename Value="..\..\Source\Abby.Webhooks.pas"/>
+        <UnitName Value="Abby.Webhooks"/>
+      </Item59>
+    </Files>
+    <RequiredPkgs Count="1">
+      <Item1>
+        <PackageName Value="FCL"/>
+      </Item1>
+    </RequiredPkgs>
+    <UsageOptions>
+      <UnitPath Value="$(PkgOutDir)"/>
+    </UsageOptions>
+    <PublishOptions>
+      <Version Value="2"/>
+    </PublishOptions>
+  </Package>
+</CONFIG>

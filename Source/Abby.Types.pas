@@ -125,6 +125,8 @@ function AbbyUrlDecode(const AText: string): string;
 /// </summary>
 /// <exception cref="EAbby">AValue is empty; AName says which parameter.</exception>
 function AbbyPathSegment(const AValue, AName: string): string;
+/// <summary>A Pascal open array as a TAbbyStringArray: AbbyStrings(['a', 'b']).</summary>
+function AbbyStrings(const AValues: array of string): TAbbyStringArray;
 
 /// <summary>Base64 (RFC 4648, section 4), padded.</summary>
 function AbbyBase64Encode(const ABytes: TBytes): string;
@@ -230,6 +232,16 @@ begin
   if AValue = '' then
     raise EAbby.CreateFmt('The path parameter "%s" is empty', [AName]);
   Result := AbbyUrlEncode(AValue);
+end;
+
+function AbbyStrings(const AValues: array of string): TAbbyStringArray;
+var
+  I: Integer;
+begin
+  Result := nil;
+  SetLength(Result, Length(AValues));
+  for I := 0 to High(AValues) do
+    Result[I] := AValues[I];
 end;
 
 const

@@ -36,7 +36,8 @@ uses
   Test.Abby.Payments,
   Test.Abby.Generated,
   Test.Abby.Webhooks,
-  Test.Abby.ThemeAssets;
+  Test.Abby.ThemeAssets,
+  Test.Abby.Component;
 
 var
   LRunner: TTestRunner;

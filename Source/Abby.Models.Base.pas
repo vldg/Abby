@@ -76,8 +76,6 @@ function AbbyJsonStrings(const AObject: IAbbyJson; const AName: string): TAbbySt
 /// <summary>A member of any kind, for the fields kept as JSON; nil when absent or null.</summary>
 function AbbyJsonMember(const AObject: IAbbyJson; const AName: string): IAbbyJson;
 
-/// <summary>A Pascal open array as a TAbbyStringArray.</summary>
-function AbbyStrings(const AValues: array of string): TAbbyStringArray;
 
 // Values to write.
 
@@ -207,16 +205,6 @@ end;
 function AbbyJsonMember(const AObject: IAbbyJson; const AName: string): IAbbyJson;
 begin
   Result := Present(AObject, AName);
-end;
-
-function AbbyStrings(const AValues: array of string): TAbbyStringArray;
-var
-  I: Integer;
-begin
-  Result := nil;
-  SetLength(Result, Length(AValues));
-  for I := 0 to High(AValues) do
-    Result[I] := AValues[I];
 end;
 
 function AbbyJsonUnixTimeValue(AUtc: TDateTime): IAbbyJson;

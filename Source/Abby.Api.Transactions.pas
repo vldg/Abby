@@ -15,7 +15,7 @@ unit Abby.Api.Transactions;
 interface
 
 uses
-  Abby.Types, Abby.Query, Abby.Client, Abby.Models.Transactions;
+  Abby.Types, Abby.Client, Abby.Models.Transactions;
 
 type
   TAbbyTransactionsApi = class
@@ -29,9 +29,6 @@ type
   end;
 
 implementation
-
-uses
-  SysUtils, Abby.Json, Abby.Models.Base;
 
 { TAbbyTransactionsApi }
 

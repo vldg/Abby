@@ -208,7 +208,7 @@ type
     FInCopy: Boolean;
     procedure Assign(AField: TAbbyInvoiceFrequencyField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyInvoiceFrequencyFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbyInvoiceFrequencyFields): IAbbyJson;
     procedure SetFrom(const AValue: string);
     procedure SetTo(const AValue: string);
     procedure SetFrequency(const AValue: TAbbyDecimal);
@@ -688,7 +688,7 @@ begin
 end;
 
 function TAbbyInvoiceFrequencyInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyInvoiceFrequencyFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyInvoiceFrequencyFields): IAbbyJson;
 var
   LField: TAbbyInvoiceFrequencyField;
 begin
@@ -720,14 +720,14 @@ function TAbbyInvoiceFrequencyInput.ToCreateJson: IAbbyJson;
 begin
   Result := BuildJson('POST /v2/billing/invoice/frequency',
     [Low(TAbbyInvoiceFrequencyField)..High(TAbbyInvoiceFrequencyField)], [aifFrom, aifTo, aifFrequency,
-    aifInterval, aifFinalizeInvoice, aifSendByMail, aifInCopy], []);
+    aifInterval, aifFinalizeInvoice, aifSendByMail, aifInCopy]);
 end;
 
 function TAbbyInvoiceFrequencyInput.ToUpdateJson: IAbbyJson;
 begin
   Result := BuildJson('PUT /v2/billing/invoice/frequency',
     [Low(TAbbyInvoiceFrequencyField)..High(TAbbyInvoiceFrequencyField)], [aifFrom, aifTo, aifFrequency,
-    aifInterval, aifFinalizeInvoice, aifSendByMail, aifInCopy], []);
+    aifInterval, aifFinalizeInvoice, aifSendByMail, aifInCopy]);
 end;
 
 procedure TAbbyInvoiceFrequencyInput.SetFrom(const AValue: string);

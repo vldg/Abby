@@ -150,7 +150,7 @@ type
     FMode: string;
     procedure Assign(AField: TAbbyAdvanceAmountField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyAdvanceAmountFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbyAdvanceAmountFields): IAbbyJson;
     procedure SetAmount(AValue: TAbbyCents);
     procedure SetPercentage(const AValue: TAbbyDecimal);
     procedure SetMode(const AValue: string);
@@ -485,7 +485,7 @@ begin
 end;
 
 function TAbbyAdvanceAmountInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyAdvanceAmountFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyAdvanceAmountFields): IAbbyJson;
 var
   LField: TAbbyAdvanceAmountField;
 begin
@@ -512,7 +512,7 @@ end;
 function TAbbyAdvanceAmountInput.ToJson: IAbbyJson;
 begin
   Result := BuildJson('PATCH /v2/billing/advance/amount',
-    [Low(TAbbyAdvanceAmountField)..High(TAbbyAdvanceAmountField)], [aaaMode], []);
+    [Low(TAbbyAdvanceAmountField)..High(TAbbyAdvanceAmountField)], [aaaMode]);
 end;
 
 procedure TAbbyAdvanceAmountInput.SetAmount(AValue: TAbbyCents);

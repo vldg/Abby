@@ -48,7 +48,7 @@ type
     FCategory: string;
     procedure Assign(AField: TAbbyUploadThemeAssetField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyUploadThemeAssetFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbyUploadThemeAssetFields): IAbbyJson;
     procedure SetName(const AValue: string);
     procedure SetMimeType(const AValue: string);
     procedure SetExtension(const AValue: string);
@@ -169,7 +169,7 @@ begin
 end;
 
 function TAbbyUploadThemeAssetInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyUploadThemeAssetFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyUploadThemeAssetFields): IAbbyJson;
 var
   LField: TAbbyUploadThemeAssetField;
 begin
@@ -198,7 +198,7 @@ function TAbbyUploadThemeAssetInput.ToJson: IAbbyJson;
 begin
   Result := BuildJson('POST /v2/billing/theme/assets/upload',
     [Low(TAbbyUploadThemeAssetField)..High(TAbbyUploadThemeAssetField)], [autaName, autaMimeType,
-    autaExtension, autaCategory], []);
+    autaExtension, autaCategory]);
 end;
 
 procedure TAbbyUploadThemeAssetInput.SetName(const AValue: string);

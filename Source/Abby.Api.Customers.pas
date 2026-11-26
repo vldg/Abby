@@ -39,9 +39,6 @@ type
 
 implementation
 
-uses
-  SysUtils, Abby.Json, Abby.Models.Base;
-
 { TAbbyCustomersApi }
 
 constructor TAbbyCustomersApi.Create(AClient: TAbbyClient);

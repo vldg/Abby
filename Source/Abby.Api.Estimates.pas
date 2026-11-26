@@ -28,7 +28,7 @@ unit Abby.Api.Estimates;
 interface
 
 uses
-  Abby.Types, Abby.Query, Abby.Client, Abby.Models.Common, Abby.Models.Estimates;
+  Abby.Types, Abby.Client, Abby.Models.Common, Abby.Models.Estimates;
 
 type
   TAbbyEstimatesApi = class
@@ -88,7 +88,7 @@ type
 implementation
 
 uses
-  SysUtils, Abby.Json, Abby.Models.Base;
+  Abby.Json;
 
 { TAbbyEstimatesApi }
 

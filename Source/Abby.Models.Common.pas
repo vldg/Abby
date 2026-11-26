@@ -1194,8 +1194,7 @@ type
     FCurrency: string;
     FCurrencyRate: TAbbyDecimal;
     procedure Assign(AField: TAbbyCurrencyField);
-    function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyCurrencyFields): IAbbyJson;
+    function BuildJson(const AOperation: string; const AAllowed, ARequired: TAbbyCurrencyFields): IAbbyJson;
     procedure SetCurrency(const AValue: string);
     procedure SetCurrencyRate(const AValue: TAbbyDecimal);
   public
@@ -1795,11 +1794,14 @@ function AbbyBillingLineArrayFromJson(const AJson: IAbbyJson): TAbbyBillingLineA
 function AbbyVatDetailArrayFromJson(const AJson: IAbbyJson): TAbbyVatDetailArray;
 function AbbyAdvanceItemLineArrayFromJson(const AJson: IAbbyJson): TAbbyAdvanceItemLineArray;
 function AbbyElectronicSignatureRequirementArrayFromJson(const AJson: IAbbyJson): TAbbyElectronicSignatureRequirementArray;
+function AbbyBillingDocumentArrayFromJson(const AJson: IAbbyJson): TAbbyBillingDocumentArray;
 function AbbyContactListItemArrayFromJson(const AJson: IAbbyJson): TAbbyContactListItemArray;
 function AbbyStripeProductArrayFromJson(const AJson: IAbbyJson): TAbbyStripeProductArray;
 function AbbyTrackingCompanyStepArrayFromJson(const AJson: IAbbyJson): TAbbyTrackingCompanyStepArray;
 function AbbyCompanyDetailsArrayFromJson(const AJson: IAbbyJson): TAbbyCompanyDetailsArray;
 function AbbyAccountingEntryArrayFromJson(const AJson: IAbbyJson): TAbbyAccountingEntryArray;
+function AbbyCompanyStripeProductArrayFromJson(const AJson: IAbbyJson): TAbbyCompanyStripeProductArray;
+function AbbyNoteArrayFromJson(const AJson: IAbbyJson): TAbbyNoteArray;
 
 /// <summary>"name: message" for each requirement, joined by "; ".</summary>
 function AbbyRequirementsText(const ARequirements: TAbbyFinalizeRequirementArray): string;
@@ -1941,6 +1943,18 @@ begin
     Result[I] := TAbbyElectronicSignatureRequirement.FromJson(AJson.Item(I));
 end;
 
+function AbbyBillingDocumentArrayFromJson(const AJson: IAbbyJson): TAbbyBillingDocumentArray;
+var
+  I: Integer;
+begin
+  Result := nil;
+  if not Assigned(AJson) then
+    Exit;
+  SetLength(Result, AJson.Count);
+  for I := 0 to AJson.Count - 1 do
+    Result[I] := TAbbyBillingDocument.FromJson(AJson.Item(I));
+end;
+
 function AbbyContactListItemArrayFromJson(const AJson: IAbbyJson): TAbbyContactListItemArray;
 var
   I: Integer;
@@ -1999,6 +2013,30 @@ begin
   SetLength(Result, AJson.Count);
   for I := 0 to AJson.Count - 1 do
     Result[I] := TAbbyAccountingEntry.FromJson(AJson.Item(I));
+end;
+
+function AbbyCompanyStripeProductArrayFromJson(const AJson: IAbbyJson): TAbbyCompanyStripeProductArray;
+var
+  I: Integer;
+begin
+  Result := nil;
+  if not Assigned(AJson) then
+    Exit;
+  SetLength(Result, AJson.Count);
+  for I := 0 to AJson.Count - 1 do
+    Result[I] := TAbbyCompanyStripeProduct.FromJson(AJson.Item(I));
+end;
+
+function AbbyNoteArrayFromJson(const AJson: IAbbyJson): TAbbyNoteArray;
+var
+  I: Integer;
+begin
+  Result := nil;
+  if not Assigned(AJson) then
+    Exit;
+  SetLength(Result, AJson.Count);
+  for I := 0 to AJson.Count - 1 do
+    Result[I] := TAbbyNote.FromJson(AJson.Item(I));
 end;
 
 { TAbbyLegacyReadContact }
@@ -2893,7 +2931,7 @@ begin
 end;
 
 function TAbbyCurrencyInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyCurrencyFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyCurrencyFields): IAbbyJson;
 var
   LField: TAbbyCurrencyField;
 begin
@@ -2919,7 +2957,7 @@ end;
 function TAbbyCurrencyInput.ToJson: IAbbyJson;
 begin
   Result := BuildJson('PUT /v2/billing/estimate/currency',
-    [Low(TAbbyCurrencyField)..High(TAbbyCurrencyField)], [acurCurrency], []);
+    [Low(TAbbyCurrencyField)..High(TAbbyCurrencyField)], [acurCurrency]);
 end;
 
 procedure TAbbyCurrencyInput.SetCurrency(const AValue: string);

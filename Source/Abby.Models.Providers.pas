@@ -62,8 +62,7 @@ type
     FWebsite: string;
     FZipCode: string;
     procedure Assign(AField: TAbbyProviderField);
-    function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyProviderFields): IAbbyJson;
+    function BuildJson(const AOperation: string; const AAllowed, ARequired: TAbbyProviderFields): IAbbyJson;
     procedure SetAdditionalAddress(const AValue: string);
     procedure SetAddress(const AValue: string);
     procedure SetCity(const AValue: string);
@@ -200,7 +199,7 @@ begin
 end;
 
 function TAbbyProviderInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyProviderFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyProviderFields): IAbbyJson;
 var
   LField: TAbbyProviderField;
 begin
@@ -240,12 +239,12 @@ end;
 
 function TAbbyProviderInput.ToCreateJson: IAbbyJson;
 begin
-  Result := BuildJson('POST /provider', [Low(TAbbyProviderField)..High(TAbbyProviderField)], [], []);
+  Result := BuildJson('POST /provider', [Low(TAbbyProviderField)..High(TAbbyProviderField)], []);
 end;
 
 function TAbbyProviderInput.ToUpdateJson: IAbbyJson;
 begin
-  Result := BuildJson('PATCH /provider', [Low(TAbbyProviderField)..High(TAbbyProviderField)], [], []);
+  Result := BuildJson('PATCH /provider', [Low(TAbbyProviderField)..High(TAbbyProviderField)], []);
 end;
 
 procedure TAbbyProviderInput.SetAdditionalAddress(const AValue: string);

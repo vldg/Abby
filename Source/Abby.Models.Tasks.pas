@@ -40,8 +40,7 @@ type
     FDueDate: TDateTime;
     FDoneAt: TDateTime;
     procedure Assign(AField: TAbbyTaskField);
-    function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyTaskFields): IAbbyJson;
+    function BuildJson(const AOperation: string; const AAllowed, ARequired: TAbbyTaskFields): IAbbyJson;
     procedure SetName(const AValue: string);
     procedure SetDescription(const AValue: IAbbyJson);
     procedure SetAfterRank(const AValue: string);
@@ -295,7 +294,7 @@ begin
 end;
 
 function TAbbyTaskInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyTaskFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyTaskFields): IAbbyJson;
 var
   LField: TAbbyTaskField;
 begin
@@ -326,12 +325,12 @@ end;
 function TAbbyTaskInput.ToCreateJson: IAbbyJson;
 begin
   Result := BuildJson('POST /task', [atfName, atfDescription, atfAfterRank, atfRankMode, atfCustomerId,
-    atfOpportunityId, atfPriority, atfDueDate], [atfName, atfDescription], []);
+    atfOpportunityId, atfPriority, atfDueDate], [atfName, atfDescription]);
 end;
 
 function TAbbyTaskInput.ToUpdateJson: IAbbyJson;
 begin
-  Result := BuildJson('PATCH /task', [Low(TAbbyTaskField)..High(TAbbyTaskField)], [], []);
+  Result := BuildJson('PATCH /task', [Low(TAbbyTaskField)..High(TAbbyTaskField)], []);
 end;
 
 procedure TAbbyTaskInput.SetName(const AValue: string);

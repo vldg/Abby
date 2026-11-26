@@ -174,7 +174,7 @@ type
     FFile: IAbbyJson;
     procedure Assign(AField: TAbbyIncomeBookItemField);
     function BuildJson(const AOperation: string;
-      const AAllowed, ARequired, ANullable: TAbbyIncomeBookItemFields): IAbbyJson;
+      const AAllowed, ARequired: TAbbyIncomeBookItemFields): IAbbyJson;
     procedure SetPaidAt(AValue: TDateTime);
     procedure SetPaymentMethodUsed(const AValue: IAbbyJson);
     procedure SetVatAmount(AValue: TAbbyCents);
@@ -468,7 +468,7 @@ begin
 end;
 
 function TAbbyIncomeBookItemInput.BuildJson(const AOperation: string;
-  const AAllowed, ARequired, ANullable: TAbbyIncomeBookItemFields): IAbbyJson;
+  const AAllowed, ARequired: TAbbyIncomeBookItemFields): IAbbyJson;
 var
   LField: TAbbyIncomeBookItemField;
 begin
@@ -504,7 +504,7 @@ end;
 function TAbbyIncomeBookItemInput.ToJson: IAbbyJson;
 begin
   Result := BuildJson('POST /incomeBook', [Low(TAbbyIncomeBookItemField)..High(TAbbyIncomeBookItemField)],
-    [aibiClient, aibiPriceWithoutTax, aibiPriceWithTax, aibiProductType], []);
+    [aibiClient, aibiPriceWithoutTax, aibiPriceWithTax, aibiProductType]);
 end;
 
 procedure TAbbyIncomeBookItemInput.SetPaidAt(AValue: TDateTime);

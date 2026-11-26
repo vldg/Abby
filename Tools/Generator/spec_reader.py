@@ -92,6 +92,7 @@ class Field:
         self.has = False         # a Has<Name> flag goes with it
         self.min_items = 0
         self.recursive = False   # a record that would contain itself: kept as JSON
+        self.recursive_array = None  # the record of such a field, when it was an array
         self.schemas = []        # the schemas that declare it
 
     @property
@@ -423,8 +424,9 @@ class Model:
         return kinds.get(owner + '.' + prop) or kinds.get(prop)
 
     def string_kind(self, owner, prop, node):
+        # An override by name alone (no schema) applies to the kinds a string can take.
         forced = self.override('kinds', owner, prop)
-        if forced:
+        if forced and forced in (STRING, ISO, DATE, ANYTIME, JSON):
             return forced
         fmt = node.get('format')
         if fmt == 'date-time':
@@ -440,7 +442,7 @@ class Model:
 
     def number_kind(self, owner, prop, node):
         forced = self.override('kinds', owner, prop)
-        if forced:
+        if forced and forced in (INT64, INTEGER, CENTS, DECIMAL, UNIX, ANYTIME, JSON):
             return forced
         text = (node.get('description') or '').lower()
         if TIME_NAME.search(prop) or 'timestamp' in text:
@@ -521,6 +523,9 @@ class Model:
                         reader = ('%s.FromJson' % child.type_name if field.kind == RECORD
                                   else child.array_reader)
                         field.doc = (field.doc + ' ' if field.doc else '') + 'Read it with %s.' % reader
+                        # The array reader the doc names must exist.
+                        if field.kind == RECORDS:
+                            field.recursive_array = child
                         field.type = FieldType(JSON)
                         field.type.enum = None
 

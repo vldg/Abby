@@ -19,7 +19,7 @@ unit Abby.Api.Webhooks;
 interface
 
 uses
-  Abby.Types, Abby.Query, Abby.Client, Abby.Models.Webhooks;
+  Abby.Types, Abby.Client, Abby.Models.Webhooks;
 
 type
   TAbbyWebhooksApi = class
@@ -48,7 +48,7 @@ type
 implementation
 
 uses
-  SysUtils, Abby.Json, Abby.Models.Base;
+  Abby.Models.Base;
 
 { TAbbyWebhooksApi }
 

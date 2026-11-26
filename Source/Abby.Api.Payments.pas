@@ -27,7 +27,7 @@ unit Abby.Api.Payments;
 interface
 
 uses
-  Abby.Types, Abby.Query, Abby.Client, Abby.Models.Payments;
+  Abby.Types, Abby.Client, Abby.Models.Payments;
 
 type
   TAbbyPaymentsApi = class
@@ -68,7 +68,7 @@ type
 implementation
 
 uses
-  SysUtils, Abby.Json, Abby.Models.Base, Abby.Models.Common;
+  Abby.Json, Abby.Models.Base, Abby.Models.Common;
 
 { TAbbyPaymentsApi }
 

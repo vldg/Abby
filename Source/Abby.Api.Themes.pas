@@ -33,7 +33,7 @@ unit Abby.Api.Themes;
 interface
 
 uses
-  Abby.Types, Abby.Query, Abby.Client, Abby.Models.Themes;
+  Abby.Types, Abby.Client, Abby.Models.Themes;
 
 type
   TAbbyThemesApi = class
@@ -87,7 +87,7 @@ type
 implementation
 
 uses
-  SysUtils, Abby.Json, Abby.Models.Base;
+  Abby.Json, Abby.Models.Base;
 
 { TAbbyThemesApi }
 
