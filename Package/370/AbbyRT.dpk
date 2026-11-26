@@ -27,6 +27,7 @@ package AbbyRT;
   {$DEFINE RELEASE}
 {$ENDIF}
 {$DESCRIPTION 'Abby SDK, runtime parts'}
+{$LIBSUFFIX '370'}
 {$RUNONLY}
 {$IMPLICITBUILD OFF}
 

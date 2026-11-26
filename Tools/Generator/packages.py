@@ -54,17 +54,22 @@ def units(source_units):
     return sorted(u for u in source_units if u not in LEFT_OUT)
 
 
+LIBSUFFIX = "{$LIBSUFFIX '370'}\n"
+
+
 def dpk_runtime(source_units):
     names = [u for u in units(source_units) if u not in FPC_ONLY]
     contains = ',\n'.join("  %s in '..\\..\\Source\\%s.pas'" % (u, u) for u in names)
     return (HEADER + 'package AbbyRT;\n\n' + DPK_OPTIONS + '\n'
-            "{$DESCRIPTION 'Abby SDK, runtime parts'}\n{$RUNONLY}\n{$IMPLICITBUILD OFF}\n\n"
+            "{$DESCRIPTION 'Abby SDK, runtime parts'}\n" + LIBSUFFIX +
+            "{$RUNONLY}\n{$IMPLICITBUILD OFF}\n\n"
             'requires\n  rtl;\n\ncontains\n' + contains + ';\n\nend.\n')
 
 
 def dpk_design():
     return (HEADER + 'package AbbyDT;\n\n' + DPK_OPTIONS + '\n'
-            "{$DESCRIPTION 'Abby SDK, design-time registration'}\n{$DESIGNONLY}\n{$IMPLICITBUILD OFF}\n\n"
+            "{$DESCRIPTION 'Abby SDK, design-time registration'}\n" + LIBSUFFIX +
+            "{$DESIGNONLY}\n{$IMPLICITBUILD OFF}\n\n"
             'requires\n  rtl,\n  designide,\n  AbbyRT;\n\n'
             "contains\n  Abby.Reg in '..\\..\\Source\\Abby.Reg.pas';\n\nend.\n")
 

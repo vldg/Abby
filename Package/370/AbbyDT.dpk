@@ -27,6 +27,7 @@ package AbbyDT;
   {$DEFINE RELEASE}
 {$ENDIF}
 {$DESCRIPTION 'Abby SDK, design-time registration'}
+{$LIBSUFFIX '370'}
 {$DESIGNONLY}
 {$IMPLICITBUILD OFF}
 

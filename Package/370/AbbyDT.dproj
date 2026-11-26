@@ -38,6 +38,7 @@
         <DCC_ImageBase>00400000</DCC_ImageBase>
         <GenDll>true</GenDll>
         <GenPackage>true</GenPackage>
+        <DllSuffix>370</DllSuffix>
         <SanitizedProjectName>AbbyDT</SanitizedProjectName>
         <DCC_Description>Abby SDK, design-time registration</DCC_Description>
         <DCC_OutputNeverBuildDcps>true</DCC_OutputNeverBuildDcps>

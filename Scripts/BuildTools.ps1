@@ -39,8 +39,8 @@ function Get-PlatformInfo {
 }
 
 function Get-LibSuffix {
-    # The packages carry no LIBSUFFIX: AbbyRT.bpl, AbbyDT.bpl, AbbyRT.dcp.
-    ''
+    # The packages pin LIBSUFFIX 370, as their Package\370 folder: AbbyRT370.bpl.
+    '370'
 }
 
 function Get-PackageFileName {
@@ -209,11 +209,13 @@ function Test-PackageProjectConventions {
                 $problems.Add("$label.dproj has no $config configuration")
             }
         }
-        if ($source -match '\{\$LIBSUFFIX') {
-            $problems.Add("$label.dpk must carry no LIBSUFFIX: the package files have none")
-        }
-        if ($project -match '<DllSuffix>') {
-            $problems.Add("$label.dproj must define no DllSuffix")
+        # LIBSUFFIX is pinned to 370, as the DllSuffix of the project.
+        $libSuffix = if ($source -match '\{\$LIBSUFFIX\s+([^}]*)\}') { $Matches[1].Trim() } else { '' }
+        $dllSuffixes = @([regex]::Matches($project, '<DllSuffix>([^<]*)</DllSuffix>') |
+            ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+        $dllSuffix = if ($dllSuffixes.Count -eq 1) { $dllSuffixes[0] } else { $dllSuffixes -join ', ' }
+        if ($libSuffix -ne "'370'" -or $dllSuffix -ne '370') {
+            $problems.Add("$label LIBSUFFIX $libSuffix / DllSuffix $dllSuffix must be pinned to '370' / 370")
         }
         $versions = @([regex]::Matches($project, '(?:FileVersion|ProductVersion)(?:=|">)(\d+(?:\.\d+){3})') |
             ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
