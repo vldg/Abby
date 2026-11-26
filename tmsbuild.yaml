@@ -1,0 +1,45 @@
+# =====================================================================================================
+# TMS Smart Setup definition file for hvsoft.abby.
+# See https://doc.tmssoftware.com/smartsetup/guide/creating-bundles.html
+# Validate locally with .\Scripts\Build-TMSBundle.ps1, which builds an isolated copy without IDE registration.
+# .\Scripts\Build-TMSRegistry.ps1 adds the git url and packs this file as a private zipfile registry.
+# =====================================================================================================
+# yaml-language-server: $schema=https://raw.githubusercontent.com/tmssoftware/smartsetup/refs/heads/main/tms/example-config/tmsbuild.schema.json
+
+minimum required tmsbuild version: 3.5
+
+application:
+  id: hvsoft.abby
+  name: Abby
+  description: Delphi SDK for the Abby Public API, the invoicing and accounting SaaS for freelancers and micro-enterprises, with a pluggable HTTP transport and a TAbby component.
+  company name: hvsoft
+  copyright: hvsoft
+  license: MIT
+  # No home page: Smart Setup 3.5 rejects "homepage", and "url" is the git url that
+  # Build-TMSRegistry.ps1 adds.
+  version file: version.txt
+
+supported frameworks:
+  # The design package: the IDE editor and palette registration.
+  vcl:
+    ide since: delphi13
+    platforms:
+      - win32intel
+      - win64intel
+  # The runtime package uses no UI framework, and its HTTP client comes with the RTL.
+  rtl:
+    ide since: delphi13
+    platforms:
+      - win32intel
+      - win64intel
+
+packages:
+  - AbbyRT: [runtime, rtl]
+  - AbbyDT: [design, vcl]
+
+package options:
+  root package folder: Package
+  # One folder per Delphi release. Only Delphi 13 (Studio 37.0) has packages today;
+  # a newer release needs its own line here and its own Package\<nnn> folder.
+  package folders:
+    delphi13: 370

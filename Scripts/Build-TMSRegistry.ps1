@@ -1,0 +1,104 @@
+[CmdletBinding()]
+param(
+    [string]$RepositoryUrl,
+    [string]$RegistryName = 'hvsoft',
+    [string]$OutputDirectory,
+    [string]$PublishDirectory,
+    [string]$TmsExe,
+    [ValidateSet('13')][string]$DelphiVersion = '13',
+    [ValidateSet('Win32', 'Win64')][string[]]$Platforms = @('Win32', 'Win64'),
+    [System.Collections.Generic.List[object]]$Results
+)
+
+# Builds a private TMS Smart Setup registry: a zip holding <product id>/tmsbuild.yaml,
+# the repository definition plus the git url Smart Setup clones (by default the
+# origin remote). With -TmsExe, it then installs the product from that zip into a
+# private Smart Setup root (only this registry enabled, no IDE registration). That
+# clones the pushed default branch: it validates what consumers get, not the working
+# tree. -PublishDirectory copies the zip there afterwards, for example a NAS share.
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'BuildTools.ps1')
+$settings = Get-DelphiSettings $DelphiVersion
+$repository = Split-Path -Parent $PSScriptRoot
+if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repository 'Output\TMS\Registry' }
+$root = [IO.Path]::GetFullPath($OutputDirectory)
+if ($RegistryName -notmatch '^[A-Za-z0-9_.-]+$') { throw "Invalid registry name: $RegistryName" }
+if (-not $RepositoryUrl) {
+    $RepositoryUrl = (& git -C $repository remote get-url origin)
+    if ($LASTEXITCODE -ne 0 -or -not $RepositoryUrl) { throw 'No origin remote: pass -RepositoryUrl.' }
+}
+
+Invoke-LoggedCheck 'Package project conventions' { Test-PackageProjectConventions $repository } -Results $Results
+
+$product = Get-TmsProduct $repository
+$zip = Join-Path $root "$RegistryName-registry.zip"
+
+Invoke-LoggedCheck 'TMS registry zip' {
+    if ($product.Definition -match '(?m)^\s+(url|vcs protocol):') {
+        throw 'tmsbuild.yaml must not define url or vcs protocol: the registry adds them.'
+    }
+    $pattern = '(?m)^(  version file: version\.txt)[ \t]*(\r?\n)'
+    if ($product.Definition -notmatch $pattern) { throw 'tmsbuild.yaml has no "  version file: version.txt" line.' }
+    $definition = [regex]::Replace($product.Definition, $pattern, {
+        param($match)
+        $newLine = $match.Groups[2].Value
+        "$($match.Groups[1].Value)$newLine  url: $RepositoryUrl$newLine  vcs protocol: git$newLine"
+    })
+    $staging = Join-Path $root "staging\$($product.Id)"
+    if (Test-Path -LiteralPath (Split-Path -Parent $staging)) {
+        Remove-Item -LiteralPath (Split-Path -Parent $staging) -Recurse -Force
+    }
+    $null = New-Item -ItemType Directory -Path $staging -Force
+    $definitionPath = Join-Path $staging 'tmsbuild.yaml'
+    [IO.File]::WriteAllText($definitionPath, $definition, [Text.UTF8Encoding]::new($false))
+    if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $archive = [IO.Compression.ZipFile]::Open($zip, [IO.Compression.ZipArchiveMode]::Create)
+    try {
+        # Forward slashes: Windows PowerShell's Compress-Archive would store backslashes.
+        $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $definitionPath, "$($product.Id)/tmsbuild.yaml")
+    } finally {
+        $archive.Dispose()
+    }
+    Write-Host "Registry $zip lists $($product.Id) from $RepositoryUrl"
+} -Results $Results
+
+if ($TmsExe -or (Get-Command 'tms.exe' -CommandType Application -ErrorAction SilentlyContinue)) {
+    $TmsExe = Resolve-TmsExecutable $TmsExe
+    $installRoot = Join-Path $root 'Install'
+    if (Test-Path -LiteralPath $installRoot) { Remove-Item -LiteralPath $installRoot -Recurse -Force }
+    $configPath = Join-Path $installRoot 'tms.config.yaml'
+    Write-TmsConfiguration $configPath $settings $Platforms $RegistryName ([Uri]::new($zip).AbsoluteUri)
+    Push-Location -LiteralPath $installRoot
+    try {
+        Invoke-LoggedTool -Name "tms install from $RegistryName registry" -FilePath $TmsExe `
+            -Arguments @('install', $product.Id, "-config:$configPath") -LogPath (Join-Path $root 'tms-install.log') `
+            -SuccessMarker "$($product.Name) $($product.Version) -> OK." -Results $Results
+    } finally {
+        Pop-Location
+    }
+    $clone = Join-Path $installRoot "Products\$($product.Id)\src"
+    Invoke-LoggedCheck "TMS registry install Delphi $DelphiVersion" {
+        $ErrorActionPreference = 'Continue'
+        $installed = (& git -C $clone rev-parse HEAD)
+        $remote = @(& git ls-remote $RepositoryUrl HEAD)
+        $ErrorActionPreference = 'Stop'
+        $remoteHead = if ($remote.Count -gt 0) { ($remote[0] -split '\s+')[0] } else { '' }
+        if (-not $installed -or $installed -ne $remoteHead) {
+            throw "Installed commit '$installed' is not the remote default branch head '$remoteHead'."
+        }
+        Test-TmsOutputs $settings $Platforms $clone $installRoot
+        Write-Host "Installed $($product.Id) at $($installed.Substring(0, 7)), the remote default branch head."
+    } -Results $Results
+} else {
+    Write-Warning 'tms.exe not found: the registry was built but not installed. Pass -TmsExe to verify it.'
+}
+
+$published = $zip
+if ($PublishDirectory) {
+    $null = New-Item -ItemType Directory -Path $PublishDirectory -Force
+    $published = Join-Path ([IO.Path]::GetFullPath($PublishDirectory)) (Split-Path -Leaf $zip)
+    Copy-Item -LiteralPath $zip -Destination $published -Force
+    Write-Host "Registry published to $published"
+}
+Write-Host "Consumers add it with: tms server-add $RegistryName zipfile $([Uri]::new($published).AbsoluteUri)"

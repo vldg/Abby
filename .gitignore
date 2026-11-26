@@ -34,3 +34,5 @@ __pycache__
 /Demos/Lazarus/*.lps
 /Demos/Console/Win32
 packagefiles.xml
+# Packaging build output
+/Output

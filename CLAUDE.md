@@ -77,7 +77,7 @@ C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe -B "-FuSource" "-FiSource" "-FUTes
 
 **Packages** (written by the generator, see *Generator*):
 
-- Delphi: `Package\370\AbbyRT.dpk` (runtime, requires `rtl`, holds `Abby.Http.Delphi`) and `AbbyDT.dpk` (design-time, requires `designide` and `AbbyRT`, holds `Abby.Reg`). They have no `.dproj`; the IDE makes one when it opens them. Build them with the compiler, keeping the output out of the IDE's own BPL folder (create `Win32\Release` first):
+- Delphi: `Package\370\AbbyRT.dpk` (runtime, requires `rtl`, holds `Abby.Http.Delphi`) and `AbbyDT.dpk` (design-time, requires `designide` and `AbbyRT`, holds `Abby.Reg`). The `.dproj` files are hand-written once from the IDE's own (see *Installation packages*): they enable Win32 and Win64 and send the DCUs to `..\..\Lib\37.0\$(Platform)\$(Config)`, while the BPL and DCP go to the IDE's default `$(BDSCOMMONDIR)` folders. The packages carry no `LIBSUFFIX`. Build them with the compiler, keeping the output out of the IDE's own BPL folder (create `Win32\Release` first):
 
 ```powershell
 cmd /c '"C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" && cd Package\370 && dcc32 -B -Q AbbyRT.dpk -U..\..\Source -I..\..\Source -NSSystem -N0.\Win32\Release -LE.\Win32\Release -LN.\Win32\Release && dcc32 -B -Q AbbyDT.dpk -U..\..\Source;.\Win32\Release -I..\..\Source -NSSystem -N0.\Win32\Release -LE.\Win32\Release -LN.\Win32\Release'
@@ -94,6 +94,12 @@ C:\lazarus\lazbuild.exe Package\Lazarus\abby_dt.lpk
 ```
 
 - `lazbuild` leaves a `packagefiles.xml` in the working folder (ignored) and records both packages in the user's Lazarus configuration. It would rewrite `abby.pas` and `abby_dt.pas` if they differed from what it writes; the generator writes the same bytes (CRLF, uses lines of at most 80 columns), so `--check` stays clean after a build.
+
+**Installation packages** (as the sibling LogProject has them): `version.txt` (`hvsoft.abby: 1.0.0`), `LICENSE` (MIT, hvsoft), `tmsbuild.yaml` (TMS Smart Setup), `hvsoft.Abby.dspec` (DPM), and `Scripts/` with the shared `BuildTools.ps1` plus one script per channel. The icon is `Resources/ComponentIcons/png/Abby-128.png`, drawn once with System.Drawing. Everything builds for Delphi 13 on Win32 and Win64; a new Delphi release needs its own `Package\<nnn>` folder and one line in both definition files. `Test-PackageProjectConventions` (in `BuildTools.ps1`) statically checks the two definition files and both `.dproj` against each other; every script below runs it first. All builds go to `Output\` (ignored) and touch no machine state: private Smart Setup roots, private DPM caches and sources, no IDE registration.
+
+- **TMS Smart Setup**: `Scripts/Build-TMSBundle.ps1 [-TmsExe <path>]` copies the publishable files into a private Smart Setup root and runs `tms build -full` there; `Scripts/Build-TMSRegistry.ps1 [-RepositoryUrl <url>]` packs `tmsbuild.yaml` with the git url as a private zipfile registry, and installs from it when `tms.exe` is available. Smart Setup needs `tms.exe` on the PATH, which this machine has not installed: the registry zip builds, the bundle build does not run yet.
+- **DPM**: `Scripts/Build-DPMPackage.ps1 [-PublishDirectory <folder>]` runs `dpm pack` on the dspec (one `.dpkg` per compiler), pushes it to a private folder source, and installs it into a private cache, where DPM compiles it with MSBuild; the outputs are checked (BPL, DCP and DCUs of both packages, the design one on Win32 only). The dspec's `readme` (`Doc/Usage.md`) and `icon` are packed by their fields: do not also list them as template `src` entries, DPM refuses duplicate entries. Validated on this machine with DPM 1.0.363.
+- **GetIt (local)**: `Scripts/Build-GetItPackage.ps1` writes `Output\GetIt\Abby-1.0.0.zip`, `LICENSE.txt`, `Abby.png` and `Abby-Delphi13.json`, whose 18 actions compile the packages, install the design package in the 32-bit IDE, add the `Lib\37.0\<platform>` library and debug DCU paths and the `Source` browsing path, and undo all of it on uninstall. The IDE loads it with Tools > GetIt Package Manager > Load Local Package (needs an active Update Subscription); importing it in the IDE is a manual step.
 
 **Demos**:
 

@@ -1,0 +1,52 @@
+# =====================================================================================================
+# DPM (Delphi Package Manager) spec file for hvsoft.Abby.
+# See https://docs.delphi.dev/getting-started/creating-packages.html
+# Validate locally with .\Scripts\Build-DPMPackage.ps1, which packs it and builds the package in a
+# private DPM cache, without IDE integration.
+# =====================================================================================================
+min dpm client version: 1.0
+
+metadata:
+  id: hvsoft.Abby
+  version: 1.0.0
+  description: Delphi SDK for the Abby Public API, the invoicing and accounting SaaS for freelancers and micro-enterprises, with a pluggable HTTP transport and a TAbby component.
+  authors:
+    - hvsoft
+  license: MIT
+  copyright: hvsoft
+  projectUrl: https://www.hvsoft.eu
+  repositoryUrl: https://github.com/vldg/Abby
+  repositoryType: git
+  icon: ./Resources/ComponentIcons/png/Abby-128.png
+  readme: ./Doc/Usage.md
+  tags:
+    - abby
+    - invoicing
+    - accounting
+    - sdk
+    - rest
+  frameworks:
+    - VCL
+
+# One package folder per Delphi release, as in tmsbuild.yaml. Only Delphi 13 has packages today.
+targetPlatforms:
+  - compiler: 13.0
+    platforms: [Win32, Win64]
+    variables:
+      packageFolder: 370
+
+templates:
+  - name: default
+    source:
+      - src: ./LICENSE
+      - src: ./Source/*.pas
+      - src: ./Source/*.inc
+      - src: ./Package/$packageFolder$/*.dpk
+      - src: ./Package/$packageFolder$/*.dproj
+      - src: ./Package/$packageFolder$/*.res
+    build:
+      - project: ./Package/$packageFolder$/AbbyRT.dproj
+    # The design package has no "dcl" prefix: DPM looks for AbbyDT<lib suffix>.bpl.
+    design:
+      - project: ./Package/$packageFolder$/AbbyDT.dproj
+        platforms: [Win32]
