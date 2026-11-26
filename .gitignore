@@ -36,3 +36,7 @@ __pycache__
 packagefiles.xml
 # Packaging build output
 /Output
+
+# IDE auxiliary state
+*.otares
+/Demos/Vcl/AbbyVclDemo.exe
