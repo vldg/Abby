@@ -45,7 +45,9 @@ uses
   Test.Abby.Billings in 'Test.Abby.Billings.pas',
   Test.Abby.Invoices in 'Test.Abby.Invoices.pas',
   Test.Abby.Payments in 'Test.Abby.Payments.pas',
-  Test.Abby.Generated in 'Test.Abby.Generated.pas';
+  Test.Abby.Generated in 'Test.Abby.Generated.pas',
+  Test.Abby.Webhooks in 'Test.Abby.Webhooks.pas',
+  Test.Abby.ThemeAssets in 'Test.Abby.ThemeAssets.pas';
 
 begin
   {$WARN SYMBOL_PLATFORM OFF}

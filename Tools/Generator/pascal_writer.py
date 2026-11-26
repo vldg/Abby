@@ -1075,6 +1075,7 @@ class Writer:
         uses += ['Abby.Types', 'Abby.Query', 'Abby.Client']
         uses += sorted(units)
         uses += self.extras.get(class_name, 'uses')
+        uses = list(dict.fromkeys(uses))
         lines += ['uses'] + ['  ' + l for l in wrap_text(', '.join(uses) + ';', '', 100)]
         lines.append('')
         lines.append('type')

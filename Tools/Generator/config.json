@@ -335,6 +335,10 @@
     },
     "THEME_ASSET_ALLOWED_EXTENSIONS": {
       "prefix": "ThemeAssetExtension"
+    },
+    "PublicWebhookEvent": {
+      "prefix": "WebhookEvent",
+      "doc": "Events a webhook can subscribe to"
     }
   },
   "operations": {

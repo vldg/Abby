@@ -126,6 +126,18 @@ function AbbyUrlDecode(const AText: string): string;
 /// <exception cref="EAbby">AValue is empty; AName says which parameter.</exception>
 function AbbyPathSegment(const AValue, AName: string): string;
 
+/// <summary>Base64 (RFC 4648, section 4), padded.</summary>
+function AbbyBase64Encode(const ABytes: TBytes): string;
+/// <summary>Base64url (RFC 4648, section 5), unpadded, as PKCE and webhook secrets use it.</summary>
+function AbbyBase64UrlEncode(const ABytes: TBytes): string;
+/// <summary>
+///   Decodes either alphabet, with or without padding. False for any other
+///   character, a length no encoding gives, or misplaced padding.
+/// </summary>
+function AbbyTryBase64Decode(const AText: string; out ABytes: TBytes): Boolean;
+/// <exception cref="EAbby">Not base64 or base64url.</exception>
+function AbbyBase64Decode(const AText: string): TBytes;
+
 /// <summary>"YYYY-MM-DD", the format of the dates in queries (range) and some bodies.</summary>
 function AbbyDateToStr(ADate: TDateTime): string;
 function AbbyTryStrToDate(const AText: string; out ADate: TDateTime): Boolean;
@@ -218,6 +230,120 @@ begin
   if AValue = '' then
     raise EAbby.CreateFmt('The path parameter "%s" is empty', [AName]);
   Result := AbbyUrlEncode(AValue);
+end;
+
+const
+  cBase64Digits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  cBase64UrlDigits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+function Base64With(const ABytes: TBytes; const ADigits: string; APad: Boolean): string;
+var
+  I, LOut, LValue, LRest: Integer;
+begin
+  Result := '';
+  SetLength(Result, ((Length(ABytes) + 2) div 3) * 4);
+  LOut := 0;
+  I := 0;
+  while I + 2 < Length(ABytes) do
+  begin
+    LValue := (ABytes[I] shl 16) or (ABytes[I + 1] shl 8) or ABytes[I + 2];
+    Result[LOut + 1] := ADigits[((LValue shr 18) and 63) + 1];
+    Result[LOut + 2] := ADigits[((LValue shr 12) and 63) + 1];
+    Result[LOut + 3] := ADigits[((LValue shr 6) and 63) + 1];
+    Result[LOut + 4] := ADigits[(LValue and 63) + 1];
+    Inc(LOut, 4);
+    Inc(I, 3);
+  end;
+  LRest := Length(ABytes) - I;
+  if LRest > 0 then
+  begin
+    LValue := ABytes[I] shl 16;
+    if LRest = 2 then
+      LValue := LValue or (ABytes[I + 1] shl 8);
+    Result[LOut + 1] := ADigits[((LValue shr 18) and 63) + 1];
+    Result[LOut + 2] := ADigits[((LValue shr 12) and 63) + 1];
+    Inc(LOut, 2);
+    if LRest = 2 then
+    begin
+      Result[LOut + 1] := ADigits[((LValue shr 6) and 63) + 1];
+      Inc(LOut);
+    end;
+    if APad then
+      while LOut mod 4 <> 0 do
+      begin
+        Result[LOut + 1] := '=';
+        Inc(LOut);
+      end;
+  end;
+  SetLength(Result, LOut);
+end;
+
+function AbbyBase64Encode(const ABytes: TBytes): string;
+begin
+  Result := Base64With(ABytes, cBase64Digits, True);
+end;
+
+function AbbyBase64UrlEncode(const ABytes: TBytes): string;
+begin
+  Result := Base64With(ABytes, cBase64UrlDigits, False);
+end;
+
+function Base64Digit(AChar: Char): Integer;
+begin
+  case AChar of
+    'A'..'Z': Result := Ord(AChar) - Ord('A');
+    'a'..'z': Result := Ord(AChar) - Ord('a') + 26;
+    '0'..'9': Result := Ord(AChar) - Ord('0') + 52;
+    '+', '-': Result := 62;
+    '/', '_': Result := 63;
+  else
+    Result := -1;
+  end;
+end;
+
+function AbbyTryBase64Decode(const AText: string; out ABytes: TBytes): Boolean;
+var
+  LLength, LCount, LValue, LBits, LDigit, I: Integer;
+begin
+  ABytes := nil;
+  Result := False;
+  LLength := Length(AText);
+  while (LLength > 0) and (AText[LLength] = '=') do
+    Dec(LLength);
+  // At most two pads, and only to complete a group of four.
+  if (Length(AText) - LLength > 2) or (LLength mod 4 = 1) then
+    Exit;
+  if (LLength < Length(AText)) and (Length(AText) mod 4 <> 0) then
+    Exit;
+  SetLength(ABytes, (LLength * 3) div 4);
+  LCount := 0;
+  LValue := 0;
+  LBits := 0;
+  for I := 1 to LLength do
+  begin
+    LDigit := Base64Digit(AText[I]);
+    if LDigit < 0 then
+    begin
+      ABytes := nil;
+      Exit;
+    end;
+    LValue := ((LValue shl 6) or LDigit) and $FFFFFF;
+    Inc(LBits, 6);
+    if LBits >= 8 then
+    begin
+      Dec(LBits, 8);
+      ABytes[LCount] := Byte(LValue shr LBits);
+      Inc(LCount);
+    end;
+  end;
+  SetLength(ABytes, LCount);
+  Result := True;
+end;
+
+function AbbyBase64Decode(const AText: string): TBytes;
+begin
+  if not AbbyTryBase64Decode(AText, Result) then
+    raise EAbby.Create('The text is not base64 or base64url');
 end;
 
 function AbbyUrlDecode(const AText: string): string;

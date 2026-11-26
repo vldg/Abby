@@ -34,7 +34,9 @@ uses
   Test.Abby.Billings,
   Test.Abby.Invoices,
   Test.Abby.Payments,
-  Test.Abby.Generated;
+  Test.Abby.Generated,
+  Test.Abby.Webhooks,
+  Test.Abby.ThemeAssets;
 
 var
   LRunner: TTestRunner;

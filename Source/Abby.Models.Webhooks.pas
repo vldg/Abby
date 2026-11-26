@@ -16,15 +16,15 @@ uses
   SysUtils, Abby.Types, Abby.Json, Abby.Models.Base;
 
 const
-  // TAbbyWebhookInput.Events (PublicWebhookEvent)
-  cAbbyPublicWebhookEventOpportunityCreated = 'opportunity.created';
-  cAbbyPublicWebhookEventOpportunityUpdated = 'opportunity.updated';
-  cAbbyPublicWebhookEventOpportunityDeleted = 'opportunity.deleted';
-  cAbbyPublicWebhookEventTaskCreated = 'task.created';
-  cAbbyPublicWebhookEventTaskUpdated = 'task.updated';
-  cAbbyPublicWebhookEventTaskDeleted = 'task.deleted';
-  cAbbyPublicWebhookEventInvoicePaid = 'invoice.paid';
-  cAbbyPublicWebhookEventAdvancePaid = 'advance.paid';
+  // Events a webhook can subscribe to (PublicWebhookEvent)
+  cAbbyWebhookEventOpportunityCreated = 'opportunity.created';
+  cAbbyWebhookEventOpportunityUpdated = 'opportunity.updated';
+  cAbbyWebhookEventOpportunityDeleted = 'opportunity.deleted';
+  cAbbyWebhookEventTaskCreated = 'task.created';
+  cAbbyWebhookEventTaskUpdated = 'task.updated';
+  cAbbyWebhookEventTaskDeleted = 'task.deleted';
+  cAbbyWebhookEventInvoicePaid = 'invoice.paid';
+  cAbbyWebhookEventAdvancePaid = 'advance.paid';
 
   // "response": the receiver answered; "timeout": no answer within 5 s; "unreachable": the address
   // cannot be reached or is refused (WebhookTestSendOutcome)
@@ -89,7 +89,7 @@ type
     property Url: string read FUrl write SetUrl;
     /// <summary>"null" clears the description.</summary>
     property Description: string read FDescription write SetDescription;
-    /// <summary>cAbbyPublicWebhookEvent* values.</summary>
+    /// <summary>cAbbyWebhookEvent* values.</summary>
     property Events: TAbbyStringArray read FEvents write SetEvents;
     property IsActivated: Boolean read FIsActivated write SetIsActivated;
   end;
