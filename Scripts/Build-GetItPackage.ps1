@@ -72,10 +72,21 @@ Invoke-LoggedCheck 'GetIt package content' {
         $null = New-Item -ItemType Directory -Path (Split-Path -Parent $target.TrimEnd('/', '\')) -Force
         Copy-Item -LiteralPath $source -Destination $target.TrimEnd('/', '\') -Recurse
     }
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    # Entries at the zip root: the action paths are relative to the extracted package folder.
-    [IO.Compression.ZipFile]::CreateFromDirectory($selected, (Join-Path $root $zipName),
-        [IO.Compression.CompressionLevel]::Optimal, $false)
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    # Entries at the zip root: the action paths are relative to the extracted package
+    # folder. Named with forward slashes, as the zip format wants: under Windows
+    # PowerShell 5.1, ZipFile.CreateFromDirectory would store backslashes.
+    $archive = [IO.Compression.ZipFile]::Open((Join-Path $root $zipName), [IO.Compression.ZipArchiveMode]::Create)
+    try {
+        $prefix = $selected.TrimEnd('\') + '\'
+        foreach ($file in Get-ChildItem -LiteralPath $selected -Recurse -File | Sort-Object FullName) {
+            $entryName = $file.FullName.Substring($prefix.Length).Replace('\', '/')
+            $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $entryName,
+                [IO.Compression.CompressionLevel]::Optimal)
+        }
+    } finally {
+        $archive.Dispose()
+    }
     Copy-Item -LiteralPath (Join-Path $repository 'LICENSE') -Destination (Join-Path $root $licenseName)
     Copy-Item -LiteralPath (Join-Path $repository 'Resources\ComponentIcons\png\Abby-128.png') -Destination (Join-Path $root $imageName)
     Remove-Item -LiteralPath $staging -Recurse -Force
@@ -140,8 +151,11 @@ foreach ($delphi in $DelphiVersions) {
 Invoke-LoggedCheck 'GetIt package definitions' {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [IO.Compression.ZipFile]::OpenRead((Join-Path $root $zipName))
-    try { $entries = @($archive.Entries | ForEach-Object { $_.FullName.Replace('/', '\') }) } finally { $archive.Dispose() }
+    try { $names = @($archive.Entries | ForEach-Object { $_.FullName }) } finally { $archive.Dispose() }
     $problems = [System.Collections.Generic.List[string]]::new()
+    $backslashed = @($names | Where-Object { $_.Contains('\') })
+    if ($backslashed.Count -gt 0) { $problems.Add("$zipName names $($backslashed.Count) entries with backslashes, such as $($backslashed[0])") }
+    $entries = @($names | ForEach-Object { $_.Replace('/', '\') })
     $ids = @{}
     foreach ($definition in $definitions) {
         $name = Split-Path -Leaf $definition.Path

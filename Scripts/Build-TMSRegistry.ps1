@@ -15,7 +15,9 @@ param(
 # origin remote). With -TmsExe, it then installs the product from that zip into a
 # private Smart Setup root (only this registry enabled, no IDE registration). That
 # clones the pushed default branch: it validates what consumers get, not the working
-# tree. -PublishDirectory copies the zip there afterwards, for example a NAS share.
+# tree. -PublishDirectory then merges the product into the <registry>-registry.zip of
+# that folder (for example F:\Software\Components\TMS\Registry or a NAS share): the
+# other products it lists stay, and the zip is created when missing.
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'BuildTools.ps1')
 $settings = Get-DelphiSettings $DelphiVersion
@@ -27,6 +29,9 @@ if (-not $RepositoryUrl) {
     $RepositoryUrl = (& git -C $repository remote get-url origin)
     if ($LASTEXITCODE -ne 0 -or -not $RepositoryUrl) { throw 'No origin remote: pass -RepositoryUrl.' }
 }
+# A local repository path with forward slashes (F:/.../hvsoft.abby.git), as the
+# published entries write it; git accepts both.
+if ($RepositoryUrl -match '^[A-Za-z]:\\' -or $RepositoryUrl -match '^\\\\') { $RepositoryUrl = $RepositoryUrl.Replace('\', '/') }
 
 Invoke-LoggedCheck 'Package project conventions' { Test-PackageProjectConventions $repository } -Results $Results
 
@@ -51,15 +56,10 @@ Invoke-LoggedCheck 'TMS registry zip' {
     $null = New-Item -ItemType Directory -Path $staging -Force
     $definitionPath = Join-Path $staging 'tmsbuild.yaml'
     [IO.File]::WriteAllText($definitionPath, $definition, [Text.UTF8Encoding]::new($false))
+    # A registry of this product alone, to validate it; the entry is named with a
+    # forward slash (Windows PowerShell's Compress-Archive would store a backslash).
     if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
-    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-    $archive = [IO.Compression.ZipFile]::Open($zip, [IO.Compression.ZipArchiveMode]::Create)
-    try {
-        # Forward slashes: Windows PowerShell's Compress-Archive would store backslashes.
-        $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $definitionPath, "$($product.Id)/tmsbuild.yaml")
-    } finally {
-        $archive.Dispose()
-    }
+    Set-TmsRegistryEntry $zip $product.Id $definition
     Write-Host "Registry $zip lists $($product.Id) from $RepositoryUrl"
 } -Results $Results
 
@@ -96,9 +96,13 @@ if ($TmsExe -or (Get-Command 'tms.exe' -CommandType Application -ErrorAction Sil
 
 $published = $zip
 if ($PublishDirectory) {
-    $null = New-Item -ItemType Directory -Path $PublishDirectory -Force
     $published = Join-Path ([IO.Path]::GetFullPath($PublishDirectory)) (Split-Path -Leaf $zip)
-    Copy-Item -LiteralPath $zip -Destination $published -Force
-    Write-Host "Registry published to $published"
+    Invoke-LoggedCheck "Publish to $published" {
+        # Merge, never copy: the shared registry lists other products, which a copy of
+        # this one-product zip would drop.
+        $definition = [IO.File]::ReadAllText((Join-Path $root "staging\$($product.Id)\tmsbuild.yaml"))
+        Set-TmsRegistryEntry $published $product.Id $definition
+        Write-Host "Registry $published lists $((Get-TmsRegistryProducts $published) -join ', ')"
+    } -Results $Results
 }
 Write-Host "Consumers add it with: tms server-add $RegistryName zipfile $([Uri]::new($published).AbsoluteUri)"

@@ -48,7 +48,8 @@ uses
 
 const
   cAbbyBaseURL = 'https://api.abby.fr';
-  cAbbySdkVersion = '0.1.0';
+  // The release, as in version.txt; Test-PackageProjectConventions keeps them equal.
+  cAbbySdkVersion = '1.0.0';
   cAbbyUserAgent = 'AbbyDelphiSDK/' + cAbbySdkVersion;
 
 type

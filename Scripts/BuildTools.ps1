@@ -126,6 +126,22 @@ function Get-ProductVersionLine {
     }
 }
 
+function Get-ResourceFileVersion {
+    # The fixed file version (VS_FIXEDFILEINFO) of a compiled resource file, as
+    # "X.Y.Z.W", or '' when it holds no version resource.
+    param([string]$Path)
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return '' }
+    $bytes = [IO.File]::ReadAllBytes($Path)
+    for ($i = 0; $i -le $bytes.Length - 16; $i++) {
+        if ($bytes[$i] -eq 0xBD -and $bytes[$i + 1] -eq 0x04 -and $bytes[$i + 2] -eq 0xEF -and $bytes[$i + 3] -eq 0xFE) {
+            $high = [BitConverter]::ToUInt32($bytes, $i + 8)
+            $low = [BitConverter]::ToUInt32($bytes, $i + 12)
+            return '{0}.{1}.{2}.{3}' -f ($high -shr 16), ($high -band 0xFFFF), ($low -shr 16), ($low -band 0xFFFF)
+        }
+    }
+    ''
+}
+
 function Test-PackageProjectConventions {
     # Static checks over the package folder and the two definition files, what
     # TMS Smart Setup, DPM and GetIt rely on.
@@ -161,6 +177,10 @@ function Test-PackageProjectConventions {
             $problems.Add('tmsbuild.yaml package folders must map delphi13 to 370')
         }
     }
+    # Smart Setup 3.5 stops on "homepage" (a later key), and one such entry in a
+    # zipfile registry fails the whole server; "delphi13+" overflows its release list.
+    if ($tmsBuild -match '(?m)^\s+homepage:') { $problems.Add('tmsbuild.yaml must not set homepage: Smart Setup 3.5 rejects it') }
+    if ($tmsBuild -match '(?m)^\s+delphi\d+\+:') { $problems.Add('tmsbuild.yaml package folders need one line per release: Smart Setup 3.5 fails on "delphiNN+"') }
 
     # DPM: one <id>.dspec with the same id (DPM ids ignore case) and version, the
     # same package folder per compiler, and the runtime and Win32 design projects.
@@ -189,8 +209,15 @@ function Test-PackageProjectConventions {
         if ($spec -notmatch $design) { $problems.Add("$($specs[0].Name) must build Package/`$packageFolder`$/AbbyDT.dproj as a Win32 design package") }
     }
 
+    # The SDK announces its version in the User-Agent.
+    $client = [IO.File]::ReadAllText((Join-Path $Repository 'Source\Abby.Client.pas'))
+    $sdkVersion = if ($client -match "cAbbySdkVersion\s*=\s*'([^']*)'") { $Matches[1] } else { '' }
+    if ($sdkVersion -ne $releaseVersion) {
+        $problems.Add("Source\Abby.Client.pas cAbbySdkVersion '$sdkVersion' differs from version.txt ($releaseVersion)")
+    }
+
     $folder = Join-Path $Repository 'Package\370'
-    # The packages carry no LIBSUFFIX: AbbyRT.bpl, AbbyDT.bpl, whatever the release.
+    # The packages pin LIBSUFFIX 370: AbbyRT370.bpl, AbbyDT370.bpl.
     foreach ($package in 'AbbyRT', 'AbbyDT') {
         $label = "370\$package"
         $project = [IO.File]::ReadAllText((Join-Path $folder "$package.dproj"))
@@ -221,6 +248,24 @@ function Test-PackageProjectConventions {
             ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
         if ($versions.Count -ne 1 -or $versions[0] -ne $version) {
             $problems.Add("$label.dproj version $($versions -join ', ') differs from version.txt ($version)")
+        }
+        # The version resource: MSBuild writes it into <package>.res from the
+        # FileVersion of VerInfo_Keys, and the .dpk links that file. The numbers are what
+        # the IDE shows and saves; they must agree with the keys.
+        if ($project -notmatch '<VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>') {
+            $problems.Add("$label.dproj must set VerInfo_IncludeVerInfo, or the package carries no version")
+        }
+        $numbers = @('MajorVer', 'MinorVer', 'Release', 'Build' | ForEach-Object {
+            if ($project -match "<VerInfo_$_>(\d+)</VerInfo_$_>") { $Matches[1] } else { '?' } }) -join '.'
+        if ($numbers -ne $version) {
+            $problems.Add("$label.dproj VerInfo_MajorVer/MinorVer/Release/Build $numbers differ from version.txt ($version)")
+        }
+        if ($source -notmatch '(?m)^\{\$R \*\.res\}') {
+            $problems.Add("$label.dpk must link {`$R *.res}, the version resource")
+        }
+        $resource = Get-ResourceFileVersion (Join-Path $folder "$package.res")
+        if ($resource -ne $version) {
+            $problems.Add("$label.res holds version '$resource', not ${version}: build the .dproj with MSBuild once and commit the .res")
         }
         if ($package -eq 'AbbyRT') {
             # The IDE enables a component for the platforms in TargetedPlatforms, which
@@ -297,6 +342,49 @@ function Get-TmsProduct {
     $definition = [IO.File]::ReadAllText((Join-Path $Repository 'tmsbuild.yaml'))
     if ($definition -notmatch '(?m)^\s+name:\s*(.+?)\s*$') { throw 'tmsbuild.yaml has no application name.' }
     [pscustomobject]@{ Id = $product.Id; Version = $product.Version; Name = $Matches[1]; Definition = $definition }
+}
+
+function Set-TmsRegistryEntry {
+    # Adds or replaces one product of a zipfile registry, keeping the others: removes
+    # every entry under <id>/ (or <id>\, as Compress-Archive names them; ids ignore
+    # case), then writes <id>/tmsbuild.yaml. The zip is created when missing and
+    # rewritten through a temporary copy, so a failure leaves it as it was.
+    param([string]$RegistryZip, [string]$ProductId, [string]$Definition)
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $temporary = "$RegistryZip.tmp"
+    if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force }
+    if (Test-Path -LiteralPath $RegistryZip -PathType Leaf) {
+        Copy-Item -LiteralPath $RegistryZip -Destination $temporary
+    } else {
+        $null = New-Item -ItemType Directory -Path (Split-Path -Parent $RegistryZip) -Force
+    }
+    # Update mode creates a missing zip and, unlike Create mode, lists its entries.
+    $archive = [IO.Compression.ZipFile]::Open($temporary, [IO.Compression.ZipArchiveMode]::Update)
+    try {
+        $prefixes = "$ProductId/", "$ProductId\"
+        foreach ($entry in @($archive.Entries | Where-Object {
+                    $name = $_.FullName
+                    @($prefixes | Where-Object { $name.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) }).Count -gt 0 })) {
+            $entry.Delete()
+        }
+        $writer = New-Object IO.StreamWriter($archive.CreateEntry("$ProductId/tmsbuild.yaml").Open(), [Text.UTF8Encoding]::new($false))
+        try { $writer.Write($Definition) } finally { $writer.Dispose() }
+    } finally {
+        $archive.Dispose()
+    }
+    Move-Item -LiteralPath $temporary -Destination $RegistryZip -Force
+}
+
+function Get-TmsRegistryProducts {
+    # The product folders a zipfile registry lists.
+    param([string]$RegistryZip)
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $archive = [IO.Compression.ZipFile]::OpenRead($RegistryZip)
+    try {
+        @($archive.Entries | ForEach-Object { ($_.FullName -split '[/\\]')[0] } | Sort-Object -Unique)
+    } finally {
+        $archive.Dispose()
+    }
 }
 
 function Write-TmsConfiguration {

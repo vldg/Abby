@@ -2,6 +2,7 @@
 // Do not edit: regenerate after adding or removing a unit.
 package AbbyRT;
 
+{$R *.res}
 {$IFDEF IMPLICITBUILDING}
   {$ALIGN 8}
   {$ASSERTIONS ON}

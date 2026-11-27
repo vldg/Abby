@@ -51,8 +51,15 @@
         <!-- The DCU folder the GetIt library paths point at; the BPL and DCP go
              to the IDE's default $(BDSCOMMONDIR) folders. -->
         <DCC_DcuOutput>..\..\Lib\37.0\$(Platform)\$(Config)</DCC_DcuOutput>
+        <!-- The version resource: MSBuild writes it into AbbyRT.res, which the .dpk
+             links; the numbers give the binary's fixed version, the keys its strings. -->
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <VerInfo_MajorVer>1</VerInfo_MajorVer>
+        <VerInfo_MinorVer>0</VerInfo_MinorVer>
+        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_Build>0</VerInfo_Build>
         <VerInfo_Locale>1033</VerInfo_Locale>
-        <VerInfo_Keys>CompanyName=hvsoft;FileDescription=$(MSBuildProjectName);FileVersion=1.0.0.0;InternalName=AbbyRT;LegalCopyright=hvsoft;LegalTrademarks=;OriginalFilename=AbbyRT.bpl;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=Abby;ProductVersion=1.0.0.0;Comments=</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=hvsoft;FileDescription=$(MSBuildProjectName);FileVersion=1.0.0.0;InternalName=AbbyRT;LegalCopyright=hvsoft;LegalTrademarks=;OriginalFilename=AbbyRT370.bpl;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=Abby;ProductVersion=1.0.0.0;Comments=</VerInfo_Keys>
         <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;$(DCC_Namespace)</DCC_Namespace>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">

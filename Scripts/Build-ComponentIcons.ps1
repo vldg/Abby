@@ -92,22 +92,19 @@ function New-Artwork([int]$Size) {
 foreach ($size in 16, 24, 32, 128) {
     $artwork = New-Artwork $size
     $pngPath = Join-Path $pngDirectory "Abby-$size.png"
-    if ($size -eq 24) {
-        $artwork.Save($pngPath, [System.Drawing.Imaging.ImageFormat]::Png)
-    } else {
-        # The PNGs carry real alpha: the fuchsia of the bitmap becomes transparent.
-        $png = $artwork.Clone()
-        for ($y = 0; $y -lt $png.Height; $y++) {
-            for ($x = 0; $x -lt $png.Width; $x++) {
-                $pixel = $png.GetPixel($x, $y)
-                if ($pixel.R -eq 255 -and $pixel.G -eq 0 -and $pixel.B -eq 255) {
-                    $png.SetPixel($x, $y, [System.Drawing.Color]::FromArgb(0, 255, 255, 255))
-                }
+    # Every PNG carries real alpha, the 24-pixel one too (TABBY_PNG, the high-DPI
+    # palette): the fuchsia of the bitmap becomes transparent. Only the BMP keeps it.
+    $png = $artwork.Clone()
+    for ($y = 0; $y -lt $png.Height; $y++) {
+        for ($x = 0; $x -lt $png.Width; $x++) {
+            $pixel = $png.GetPixel($x, $y)
+            if ($pixel.R -eq 255 -and $pixel.G -eq 0 -and $pixel.B -eq 255) {
+                $png.SetPixel($x, $y, [System.Drawing.Color]::FromArgb(0, 255, 255, 255))
             }
         }
-        $png.Save($pngPath, [System.Drawing.Imaging.ImageFormat]::Png)
-        $png.Dispose()
     }
+    $png.Save($pngPath, [System.Drawing.Imaging.ImageFormat]::Png)
+    $png.Dispose()
     if ($size -eq 24) {
         # The palette bitmap: same drawing, written as a classic 24-bit BMP (what
         # brcc32 accepts), with the fuchsia background left where the rounded
