@@ -135,6 +135,10 @@ type
     PROACCOUNTPAYMENTSETTINGS: TAbbyDismissState;
     HasPROACCOUNTBILLINGDOCUMENT: Boolean;
     PROACCOUNTBILLINGDOCUMENT: TAbbyDismissState;
+    HasMCPPROMO: Boolean;
+    MCPPROMO: TAbbyDismissState;
+    HasMCPSETTINGSBADGE: Boolean;
+    MCPSETTINGSBADGE: TAbbyDismissState;
     HasPROACCOUNTCARDWALLETTUTORIAL: Boolean;
     PROACCOUNTCARDWALLETTUTORIAL: TAbbyDismissState;
     HasPROACCOUNTINTERNATIONALWIRES: Boolean;
@@ -347,6 +351,14 @@ begin
   Result.HasPROACCOUNTBILLINGDOCUMENT := Assigned(LObject);
   if Result.HasPROACCOUNTBILLINGDOCUMENT then
     Result.PROACCOUNTBILLINGDOCUMENT := TAbbyDismissState.FromJson(LObject);
+  LObject := LJson.GetObject('MCP_PROMO');
+  Result.HasMCPPROMO := Assigned(LObject);
+  if Result.HasMCPPROMO then
+    Result.MCPPROMO := TAbbyDismissState.FromJson(LObject);
+  LObject := LJson.GetObject('MCP_SETTINGS_BADGE');
+  Result.HasMCPSETTINGSBADGE := Assigned(LObject);
+  if Result.HasMCPSETTINGSBADGE then
+    Result.MCPSETTINGSBADGE := TAbbyDismissState.FromJson(LObject);
   LObject := LJson.GetObject('PRO_ACCOUNT_CARD_WALLET_TUTORIAL');
   Result.HasPROACCOUNTCARDWALLETTUTORIAL := Assigned(LObject);
   if Result.HasPROACCOUNTCARDWALLETTUTORIAL then
