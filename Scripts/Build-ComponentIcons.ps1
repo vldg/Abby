@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('13')][string]$DelphiVersion = '13',
+    # A release of Product.psd1 whose brcc32.exe compiles the resource; the newest by default.
+    [string]$DelphiVersion,
     [string]$DelphiBin
 )
 
@@ -10,16 +11,19 @@ param(
 # invoice sheet with two text lines and a check mark, on an Abby blue rounded square.
 # The 24-pixel bitmap serves the palette; its fuchsia lower-left pixel is the
 # transparent color, as the IDE expects. The 128-pixel PNG serves previews and the
-# DPM and GetIt package metadata.
+# DPM and GetIt package metadata. Abby keeps this script instead of the generic one of
+# the store templates, whose icons are monograms.
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'BuildTools.ps1')
+$product = Get-Product
+$DelphiVersion = Resolve-DelphiVersion $DelphiVersion
 $settings = Get-DelphiSettings $DelphiVersion $DelphiBin
 $resourceCompiler = Join-Path $settings.Bin 'brcc32.exe'
 if (-not (Test-Path -LiteralPath $resourceCompiler)) { throw "Resource compiler not found: $resourceCompiler" }
 $repository = Split-Path -Parent $PSScriptRoot
 $pngDirectory = Join-Path $repository 'Resources\ComponentIcons\png'
 $bmpDirectory = Join-Path $repository 'Resources\ComponentIcons\bmp'
-$sourceDirectory = Join-Path $repository 'Source'
+$sourceDirectory = Join-Path $repository $product.SourceFolder
 foreach ($directory in $pngDirectory, $bmpDirectory) {
     $null = New-Item -ItemType Directory -Path $directory -Force
 }

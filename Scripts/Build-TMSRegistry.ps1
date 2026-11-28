@@ -1,36 +1,44 @@
 [CmdletBinding()]
 param(
+    # The git url Smart Setup clones; the origin remote by default.
     [string]$RepositoryUrl,
-    [string]$RegistryName = 'hvsoft',
+    # The registry name consumers give to tms server-add; RegistryName of Product.psd1 by default.
+    [string]$RegistryName,
     [string]$OutputDirectory,
+    # A folder holding the shared <registry>-registry.zip, which gets this product merged in.
     [string]$PublishDirectory,
     [string]$TmsExe,
-    [ValidateSet('13')][string]$DelphiVersion = '13',
-    [ValidateSet('Win32', 'Win64')][string[]]$Platforms = @('Win32', 'Win64'),
+    [string]$DelphiVersion,
+    [string[]]$Platforms,
     [System.Collections.Generic.List[object]]$Results
 )
 
 # Builds a private TMS Smart Setup registry: a zip holding <product id>/tmsbuild.yaml,
 # the repository definition plus the git url Smart Setup clones (by default the
-# origin remote). With -TmsExe, it then installs the product from that zip into a
-# private Smart Setup root (only this registry enabled, no IDE registration). That
-# clones the pushed default branch: it validates what consumers get, not the working
-# tree. -PublishDirectory then merges the product into the <registry>-registry.zip of
-# that folder (for example F:\Software\Components\TMS\Registry or a NAS share): the
+# origin remote). With -TmsExe (or tms.exe on the PATH), it then installs the product
+# from that zip into a private Smart Setup root (only this registry enabled, no IDE
+# registration). That clones the pushed default branch: it validates what consumers
+# get, not the working tree. -PublishDirectory then merges the product into the
+# <registry>-registry.zip of that folder (a local folder or a network share): the
 # other products it lists stay, and the zip is created when missing.
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'BuildTools.ps1')
+$DelphiVersion = Resolve-DelphiVersion $DelphiVersion
 $settings = Get-DelphiSettings $DelphiVersion
+$Platforms = Resolve-Platforms $settings $Platforms
+Assert-TmsPlatforms $Platforms
 $repository = Split-Path -Parent $PSScriptRoot
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repository 'Output\TMS\Registry' }
 $root = [IO.Path]::GetFullPath($OutputDirectory)
+if (-not $RegistryName) { $RegistryName = (Get-Product).RegistryName }
+if (-not $RegistryName) { throw 'Pass -RegistryName, or set RegistryName in Product.psd1.' }
 if ($RegistryName -notmatch '^[A-Za-z0-9_.-]+$') { throw "Invalid registry name: $RegistryName" }
 if (-not $RepositoryUrl) {
     $RepositoryUrl = (& git -C $repository remote get-url origin)
     if ($LASTEXITCODE -ne 0 -or -not $RepositoryUrl) { throw 'No origin remote: pass -RepositoryUrl.' }
 }
-# A local repository path with forward slashes (F:/.../hvsoft.abby.git), as the
-# published entries write it; git accepts both.
+# A local repository path with forward slashes (X:/.../<id>.git), as Smart Setup reads
+# registry entries best; git accepts both.
 if ($RepositoryUrl -match '^[A-Za-z]:\\' -or $RepositoryUrl -match '^\\\\') { $RepositoryUrl = $RepositoryUrl.Replace('\', '/') }
 
 Invoke-LoggedCheck 'Package project conventions' { Test-PackageProjectConventions $repository } -Results $Results
@@ -54,8 +62,7 @@ Invoke-LoggedCheck 'TMS registry zip' {
         Remove-Item -LiteralPath (Split-Path -Parent $staging) -Recurse -Force
     }
     $null = New-Item -ItemType Directory -Path $staging -Force
-    $definitionPath = Join-Path $staging 'tmsbuild.yaml'
-    [IO.File]::WriteAllText($definitionPath, $definition, [Text.UTF8Encoding]::new($false))
+    [IO.File]::WriteAllText((Join-Path $staging 'tmsbuild.yaml'), $definition, [Text.UTF8Encoding]::new($false))
     # A registry of this product alone, to validate it; the entry is named with a
     # forward slash (Windows PowerShell's Compress-Archive would store a backslash).
     if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }

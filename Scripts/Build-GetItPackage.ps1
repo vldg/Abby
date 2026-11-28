@@ -1,12 +1,14 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('13')][string[]]$DelphiVersions = @('13'),
-    [ValidateSet('Win32', 'Win64')][string[]]$Platforms = @('Win32', 'Win64'),
+    # GetItDelphiVersions of Product.psd1 by default (RAD Studio 11 and later).
+    [string[]]$DelphiVersions,
+    # The Windows platforms of the product by default.
+    [string[]]$Platforms,
     [string]$OutputDirectory,
     [System.Collections.Generic.List[object]]$Results
 )
 
-# Builds a local GetIt package: one zip with the sources and package projects, the MIT
+# Builds a local GetIt package: one zip with the sources and package projects, the
 # license, an image, and one JSON definition per Delphi release, which the IDE loads with
 # Tools > GetIt Package Manager > Load Local Package (it needs an active Update
 # Subscription). The format is the one of the DocWiki "GetIt Local Files" guide:
@@ -17,13 +19,19 @@ param(
 #   library, debug DCU and browsing paths of each platform;
 # - before uninstall (event 5): the reverse, then clean the compiled outputs.
 # Packages compile into the IDE's default BPL and DCP folders ($(BDSCOMMONDIR)), as a
-# manual installation does: remove hand-installed Abby packages first.
+# manual installation does: remove hand-installed copies of the packages first.
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'BuildTools.ps1')
+$productSettings = Get-Product
 $repository = Split-Path -Parent $PSScriptRoot
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repository 'Output\GetIt' }
 $root = [IO.Path]::GetFullPath($OutputDirectory)
-if ($Platforms -notcontains 'Win32') { throw 'Win32 is required: the design package and the IDE are 32-bit.' }
+if (-not $DelphiVersions -or $DelphiVersions.Count -eq 0) { $DelphiVersions = $productSettings.GetItDelphiVersions }
+if ($DelphiVersions.Count -eq 0) { throw 'No release for GetIt: local packages need RAD Studio 11 or later.' }
+$DelphiVersions = @($DelphiVersions | ForEach-Object { Resolve-DelphiVersion $_ })
+$runtimeName = $productSettings.RuntimePackage
+$designName = $productSettings.DesignPackage
+$sourceFolder = $productSettings.SourceFolder
 
 Invoke-LoggedCheck 'Package project conventions' { Test-PackageProjectConventions $repository } -Results $Results
 
@@ -31,12 +39,14 @@ $product = Get-TmsProduct $repository
 $version = $product.Version
 # Only letters and digits are allowed in a GetIt id.
 $idBase = ($product.Id -replace '[^A-Za-z0-9]', '')
-$zipName = "Abby-$version.zip"
+$fileBase = ($product.Name -replace '[^A-Za-z0-9._-]', '')
+$zipName = "$fileBase-$version.zip"
 $licenseName = 'LICENSE.txt'
-$imageName = 'Abby.png'
+$imageName = "$fileBase.png"
 $modified = (git -C $repository log -1 --format=%cd --date=format:'%Y-%m-%d %H:%M:%S')
+if (-not $modified) { $modified = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') }
 # The package content: what the GetIt actions compile and what the IDE paths point to.
-$content = @('Source/', 'Package/', 'Doc/', 'Resources/ComponentIcons/png', 'LICENSE', 'README.md', 'version.txt')
+$content = $productSettings.GetItContent
 $actionIds = @{ AddOptionPath = 1; RemoveOptionPath = 2; CompileProject = 6; InstallPackage = 7; UninstallPackage = 8; CleanProject = 29 }
 
 function ConvertTo-JsonString([string]$Value) {
@@ -87,8 +97,9 @@ Invoke-LoggedCheck 'GetIt package content' {
     } finally {
         $archive.Dispose()
     }
-    Copy-Item -LiteralPath (Join-Path $repository 'LICENSE') -Destination (Join-Path $root $licenseName)
-    Copy-Item -LiteralPath (Join-Path $repository 'Resources\ComponentIcons\png\Abby-128.png') -Destination (Join-Path $root $imageName)
+    Copy-Item -LiteralPath (Join-Path $repository $productSettings.LicenseFile) -Destination (Join-Path $root $licenseName)
+    if (-not $productSettings.ProductIcon) { throw 'Product.psd1 names no ProductIcon for the GetIt image.' }
+    Copy-Item -LiteralPath (Join-Path $repository $productSettings.ProductIcon) -Destination (Join-Path $root $imageName)
     Remove-Item -LiteralPath $staging -Recurse -Force
     Write-Host "$zipName, $licenseName and $imageName written to $root"
 } -Results $Results
@@ -96,46 +107,57 @@ Invoke-LoggedCheck 'GetIt package content' {
 $definitions = @()
 foreach ($delphi in $DelphiVersions) {
     $settings = Get-DelphiSettings $delphi
-    $suffix = Get-LibSuffix
+    if ([int]$settings.PackageVersion -lt 280) { throw "GetIt local packages need RAD Studio 11 or later, not Delphi $delphi." }
+    $releasePlatforms = Resolve-Platforms $settings $Platforms
+    if ($designName -and $releasePlatforms -notcontains 'Win32') { throw 'Win32 is required: the design package and the IDE are 32-bit.' }
+    $suffix = $settings.LibSuffix
     $folder = "Package\$($settings.Package)"
-    $runtime = "$folder\AbbyRT.dproj"
-    $design = "$folder\AbbyDT.dproj"
-    $designBpl = "`$(BDSCOMMONDIR)\Bpl\AbbyDT$suffix.bpl"
-    $platformList = $Platforms -join ';'
+    $runtime = "$folder\$runtimeName.dproj"
+    $design = if ($designName) { "$folder\$designName.dproj" } else { $null }
+    $designBpl = "`$(BDSCOMMONDIR)\Bpl\$designName$suffix.bpl"
+    $platformList = $releasePlatforms -join ';'
     $actions = [System.Collections.Generic.List[string]]::new()
     $next = 1
-    $actions.Add((New-Action ($next++) 'CompileProject' 2 @($runtime, $platformList, 'Debug;Release') 'Compile the Abby runtime package'))
-    $actions.Add((New-Action ($next++) 'CompileProject' 2 @($design, 'Win32', 'Release') 'Compile the Abby design package'))
-    $actions.Add((New-Action ($next++) 'InstallPackage' 4 @($designBpl) 'Install the Abby components in the IDE'))
+    $actions.Add((New-Action ($next++) 'CompileProject' 2 @($runtime, $platformList, 'Debug;Release') "Compile the $($product.Name) runtime package"))
+    if ($design) {
+        $actions.Add((New-Action ($next++) 'CompileProject' 2 @($design, 'Win32', 'Release') "Compile the $($product.Name) design package"))
+        $actions.Add((New-Action ($next++) 'InstallPackage' 4 @($designBpl) "Install the $($product.Name) components in the IDE"))
+    }
     $paths = @()
-    foreach ($platform in $Platforms) {
+    foreach ($platform in $releasePlatforms) {
         $lib = "Lib\$($settings.ProductVersion)\$platform"
         $paths += , @("$lib\Release", 'cPasLibraryPath', $platform)
         $paths += , @("$lib\Debug", 'cPasDebugDCUPath', $platform)
-        $paths += , @('Source', 'cPasBrowsingPath', $platform)
+        $paths += , @($sourceFolder, 'cPasBrowsingPath', $platform)
     }
     foreach ($path in $paths) {
         $actions.Add((New-Action ($next++) 'AddOptionPath' 4 @($path[0], $path[1], 'Delphi.Personality', $path[2]) "Add $($path[0]) to the $($path[2]) $($path[1])"))
     }
-    $actions.Add((New-Action ($next++) 'UninstallPackage' 5 @($designBpl) 'Remove the Abby components from the IDE'))
+    if ($design) {
+        $actions.Add((New-Action ($next++) 'UninstallPackage' 5 @($designBpl) "Remove the $($product.Name) components from the IDE"))
+    }
     foreach ($path in $paths) {
         $actions.Add((New-Action ($next++) 'RemoveOptionPath' 5 @($path[0], $path[1], 'Delphi.Personality', $path[2]) "Remove $($path[0]) from the $($path[2]) $($path[1])"))
     }
-    $actions.Add((New-Action ($next++) 'CleanProject' 5 @($design, 'Win32', 'Release') 'Delete the compiled design package'))
+    if ($design) {
+        $actions.Add((New-Action ($next++) 'CleanProject' 5 @($design, 'Win32', 'Release') 'Delete the compiled design package'))
+    }
     $actions.Add((New-Action ($next++) 'CleanProject' 5 @($runtime, $platformList, 'Debug;Release') 'Delete the compiled runtime package'))
 
+    $description = $productSettings.Description
+    if (-not $description) { $description = $product.Name }
     $json = @(
         '{'
-        "  `"Id`": `"${idBase}D$($delphi)`","
-        "  `"Name`": `"Abby`","
+        "  `"Id`": `"${idBase}D$($delphi -replace '[^0-9]', '')`","
+        "  `"Name`": $(ConvertTo-JsonString $product.Name),"
         "  `"Version`": $(ConvertTo-JsonString $version),"
-        "  `"Description`": $(ConvertTo-JsonString "Delphi SDK for the Abby Public API, with a pluggable HTTP transport and a TAbby component. For Delphi $delphi."),"
-        "  `"Vendor`": `"hvsoft`","
-        '  "VendorUrl": "https://www.hvsoft.eu",'
-        '  "ProjectUrl": "https://github.com/vldg/Abby",'
+        "  `"Description`": $(ConvertTo-JsonString "$description For Delphi $delphi."),"
+        "  `"Vendor`": $(ConvertTo-JsonString $productSettings.Vendor),"
+        "  `"VendorUrl`": $(ConvertTo-JsonString $productSettings.VendorUrl),"
+        "  `"ProjectUrl`": $(ConvertTo-JsonString $productSettings.ProjectUrl),"
         "  `"Image`": $(ConvertTo-JsonString $imageName),"
         "  `"License`": $(ConvertTo-JsonString $licenseName),"
-        '  "LicenseName": "MIT",'
+        "  `"LicenseName`": $(ConvertTo-JsonString $productSettings.License),"
         "  `"Url`": $(ConvertTo-JsonString $zipName),"
         "  `"Modified`": $(ConvertTo-JsonString $modified),"
         '  "RequireElevation": "0",'
@@ -143,9 +165,11 @@ foreach ($delphi in $DelphiVersions) {
         "  `"Actions`": [`r`n$($actions -join ",`r`n")`r`n  ]"
         '}'
     ) -join "`r`n"
-    $jsonPath = Join-Path $root "Abby-Delphi$delphi.json"
+    $jsonPath = Join-Path $root "$fileBase-Delphi$delphi.json"
     [IO.File]::WriteAllText($jsonPath, $json + "`r`n", [Text.UTF8Encoding]::new($false))
-    $definitions += [pscustomobject]@{ Delphi = $delphi; Path = $jsonPath; Runtime = $runtime; Design = $design; Settings = $settings }
+    $definitions += [pscustomobject]@{
+        Delphi = $delphi; Path = $jsonPath; Runtime = $runtime; Design = $design; Settings = $settings; Platforms = $releasePlatforms
+    }
 }
 
 Invoke-LoggedCheck 'GetIt package definitions' {
@@ -162,6 +186,9 @@ Invoke-LoggedCheck 'GetIt package definitions' {
         $item = Get-Content -LiteralPath $definition.Path -Raw | ConvertFrom-Json
         if ($item.Id -notmatch '^[A-Za-z0-9]+$') { $problems.Add("$name Id '$($item.Id)' must hold letters and digits only") }
         if ($ids.ContainsKey($item.Id)) { $problems.Add("$name repeats the Id of $($ids[$item.Id])") } else { $ids[$item.Id] = $name }
+        foreach ($field in 'Vendor', 'LicenseName') {
+            if (-not $item.$field) { $problems.Add("$name has no $field (set it in Product.psd1)") }
+        }
         foreach ($file in $item.Url, $item.License, $item.Image) {
             if (-not (Test-Path -LiteralPath (Join-Path $root $file) -PathType Leaf)) { $problems.Add("$name references missing $file") }
         }
@@ -174,9 +201,9 @@ Invoke-LoggedCheck 'GetIt package definitions' {
                 $problems.Add("$name action $($action.Id): $($action.Parameter[0].Parameter) is not in $zipName")
             }
         }
-        foreach ($project in $definition.Runtime, $definition.Design) {
+        foreach ($project in @($definition.Runtime, $definition.Design) | Where-Object { $_ }) {
             $dproj = [IO.File]::ReadAllText((Join-Path $repository $project))
-            foreach ($platform in $(if ($project -eq $definition.Design) { @('Win32') } else { $Platforms })) {
+            foreach ($platform in $(if ($project -eq $definition.Design) { @('Win32') } else { $definition.Platforms })) {
                 if ($dproj -notmatch "<Platform value=""$platform"">True</Platform>") { $problems.Add("$project does not enable $platform") }
             }
         }
@@ -184,8 +211,8 @@ Invoke-LoggedCheck 'GetIt package definitions' {
         if ([IO.File]::ReadAllText((Join-Path $repository $definition.Runtime)) -notmatch [regex]::Escape($libRoot)) {
             $problems.Add("$($definition.Runtime) DCU output is not $libRoot, which the library paths assume")
         }
-        Write-Host "$name : $(@($item.Actions).Count) actions for $($Platforms -join ', ')"
+        Write-Host "$name : $(@($item.Actions).Count) actions for $($definition.Platforms -join ', ')"
     }
     if ($problems.Count -gt 0) { throw ($problems -join [Environment]::NewLine) }
 } -Results $Results
-Write-Host "GetIt local package written to $root. In the IDE: Tools > GetIt Package Manager > Load Local Package, then pick Abby-Delphi<version>.json."
+Write-Host "GetIt local package written to $root. In the IDE: Tools > GetIt Package Manager > Load Local Package, then pick $fileBase-Delphi<version>.json."

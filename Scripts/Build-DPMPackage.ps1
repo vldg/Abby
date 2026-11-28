@@ -1,9 +1,11 @@
 [CmdletBinding()]
 param(
     [string]$DpmExe,
-    [ValidateSet('13')][string]$DelphiVersion = '13',
-    [ValidateSet('Win32', 'Win64')][string[]]$Platforms = @('Win32', 'Win64'),
+    # The release whose package is installed in the private cache; the newest by default.
+    [string]$DelphiVersion,
+    [string[]]$Platforms,
     [string]$OutputDirectory,
+    # A folder source (local folder or network share) that receives the packages.
     [string]$PublishDirectory,
     [System.Collections.Generic.List[object]]$Results
 )
@@ -15,15 +17,16 @@ param(
 # directory: %APPDATA%\.dpm\dpm.config.yaml, its package cache, the IDE and its DPM
 # integration are not used. DPM still records the package's trust state (unsigned) in
 # %APPDATA%\.dpm\trust-state.yaml, whatever the configuration. -PublishDirectory then
-# pushes the packages to a folder source, for example a NAS share.
+# pushes the packages to a folder source.
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'BuildTools.ps1')
+$DelphiVersion = Resolve-DelphiVersion $DelphiVersion
 $settings = Get-DelphiSettings $DelphiVersion
+$Platforms = Resolve-Platforms $settings $Platforms
 $repository = Split-Path -Parent $PSScriptRoot
 $DpmExe = Resolve-DpmExecutable $DpmExe
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repository 'Output\DPM' }
 $root = [IO.Path]::GetFullPath($OutputDirectory)
-if ($Platforms.Count -eq 0) { throw 'Specify at least one platform.' }
 
 Invoke-LoggedCheck 'Package project conventions' { Test-PackageProjectConventions $repository } -Results $Results
 
@@ -33,8 +36,8 @@ $packages = Join-Path $root 'Packages'
 $feed = Join-Path $root 'Feed'
 $cache = Join-Path $root 'Cache'
 $config = Join-Path $root 'dpm.config.yaml'
-$sourceName = 'hvsoft-validation'
-$publishName = 'hvsoft-publish'
+$sourceName = 'validation'
+$publishName = 'publish'
 # DPM 1.0.363 is not long-path aware: its longest cache path, a temporary hash file beside
 # the downloaded package, must stay within MAX_PATH (259 characters).
 $compilerFolder = "delphi$($settings.DpmCompiler)"
@@ -64,13 +67,16 @@ Invoke-LoggedTool -Name 'dpm pack' -FilePath $DpmExe `
 
 $packageFiles = @()
 Invoke-LoggedCheck 'DPM packages' {
-    # One .dpkg per compiler, holding every platform of that compiler.
+    # One .dpkg per compiler of the .dspec, holding every platform of that compiler.
     $missing = [System.Collections.Generic.List[string]]::new()
     $script:packageFiles = @(Get-ChildItem -LiteralPath $packages -Filter "$($package.Id)-*-$($package.Version).dpkg" -File)
-    $compiler = "delphi$($settings.DpmCompiler)"
-    $files = @($script:packageFiles | Where-Object { $_.Name -like "$($package.Id)-$compiler-*" })
-    if ($files.Count -ne 1) { $missing.Add("$($package.Id)-$compiler-*-$($package.Version).dpkg ($($files.Count) found)") }
-    if ($missing.Count -gt 0 -or $script:packageFiles.Count -ne 1) {
+    $releases = (Get-Product).DelphiVersions
+    foreach ($delphi in $releases) {
+        $compiler = "delphi$((Get-DelphiSettings $delphi).DpmCompiler)"
+        $files = @($script:packageFiles | Where-Object { $_.Name -like "$($package.Id)-$compiler-*" })
+        if ($files.Count -ne 1) { $missing.Add("$($package.Id)-$compiler-*-$($package.Version).dpkg ($($files.Count) found)") }
+    }
+    if ($missing.Count -gt 0 -or $script:packageFiles.Count -ne $releases.Count) {
         throw "dpm pack must write one package per Delphi release in ${packages}:$([Environment]::NewLine)$($missing -join [Environment]::NewLine)"
     }
     $script:packageFiles | ForEach-Object { Write-Host $_.Name }
@@ -83,7 +89,7 @@ foreach ($file in $packageFiles) {
         -LogPath (Join-Path $root "dpm-push-$($file.BaseName).log") -Results $Results
 }
 
-# DPM compiles every platform the package declares for that compiler.
+# DPM compiles every platform the package declares for that compiler and the IDE has an SDK for.
 Invoke-LoggedTool -Name "dpm cache install Delphi $DelphiVersion" -FilePath $DpmExe `
     -Arguments @('cache', 'install', $package.Id, "-compiler=$($settings.DpmCompiler)", "-version=$($package.Version)",
         "-sources=$sourceName", "-configFile=$config") `
@@ -101,5 +107,7 @@ if ($PublishDirectory) {
             -LogPath (Join-Path $root "dpm-publish-$($file.BaseName).log") -Results $Results
     }
 }
+$consumerSource = (Get-Product).DpmSourceName
+if (-not $consumerSource) { $consumerSource = '<source name>' }
 Write-Host "DPM package $($package.Id) $($package.Version) packed and built with Delphi $DelphiVersion."
-Write-Host "Add the folder source with: dpm sources add -name=hvsoft -source=<folder holding the .dpkg files>"
+Write-Host "Consumers add the folder source with: dpm sources add -name=$consumerSource -source=<folder holding the .dpkg files>"
