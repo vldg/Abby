@@ -28,7 +28,11 @@ $repository = Split-Path -Parent $PSScriptRoot
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repository 'Output\PackageProjects' }
 $packageDirectory = Join-Path $repository "Package\$($settings.Package)"
 
-Invoke-LoggedCheck 'Package project conventions' { Test-PackageProjectConventions $repository } -Results $Results
+# -KeepResources is the build that writes the new version into the .res files: their
+# version is checked once they are written, at the end.
+Invoke-LoggedCheck 'Package project conventions' {
+    Test-PackageProjectConventions $repository -SkipResourceVersions:$KeepResources
+} -Results $Results
 
 $environment = Get-RadStudioEnvironment $settings
 $environment['BDSVERLIB'] = $null
@@ -84,5 +88,8 @@ try {
     }
     Get-ChildItem -LiteralPath $packageDirectory -Filter '*_nonshared.a' -File |
         Where-Object { $archives -notcontains $_.FullName } | Remove-Item -Force
+}
+if ($KeepResources) {
+    Invoke-LoggedCheck 'Package project conventions (version resources)' { Test-PackageProjectConventions $repository } -Results $Results
 }
 Write-Host "Package projects built successfully with Delphi $DelphiVersion ($Config, $($Platforms -join ', '))."

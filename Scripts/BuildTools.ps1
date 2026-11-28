@@ -291,7 +291,9 @@ function Test-PackageProjectConventions {
     # Static checks of what TMS Smart Setup, DPM and GetIt rely on, over every release
     # folder of Product.psd1 (installed compilers or not): version.txt, tmsbuild.yaml,
     # the .dspec, each .dpk/.dproj/.res, and the version constants of the sources.
-    param([string]$Repository)
+    # -SkipResourceVersions leaves out the version held by each .res: for the build
+    # that writes it after a version bump (Build-PackageProjects.ps1 -KeepResources).
+    param([string]$Repository, [switch]$SkipResourceVersions)
     $problems = [System.Collections.Generic.List[string]]::new()
     $product = Get-Product
     $line = Get-ProductVersionLine $Repository
@@ -468,8 +470,8 @@ function Test-PackageProjectConventions {
             }
             if ($source -notmatch '(?m)^\{\$R \*\.res\}') { $problems.Add("$label.dpk must link {`$R *.res}, the version resource") }
             $resource = Get-ResourceFileVersion (Join-Path $folder "$package.res")
-            if ($resource -ne $version) {
-                $problems.Add("$label.res holds version '$resource', not ${version}: build the .dproj for Win32 with MSBuild once and commit the .res")
+            if (-not $SkipResourceVersions -and $resource -ne $version) {
+                $problems.Add("$label.res holds version '$resource', not ${version}: run Build-PackageProjects.ps1 -KeepResources and commit the .res")
             }
             $bundleVersions = @([regex]::Matches($project, 'CFBundle(?:Short)?(?:Version|VersionString)=([\d.]+)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
             if (@($bundleVersions | Where-Object { $_ -ne $releaseVersion }).Count -gt 0) {
