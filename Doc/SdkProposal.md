@@ -14,7 +14,7 @@ Status, 26 November 2026:
 
 Sources read on 26 November 2026:
 
-- The brief, `Readme.txt`.
+- The brief, `Readme.txt` (removed on 29 November 2026; its requirements are in `CLAUDE.md`).
 - The Abby documentation at https://docs.abby.fr: concepts, the reference pages for billing, invoices, credit notes, payments, contacts, organizations, products and the company, the guides, and the Node.js SDK page.
 - The OpenAPI spec at https://api.abby.fr/api-docs/public.json (OpenAPI 3.0.0, "Abby Public API", version `1.130.0+b34f72a8b1f8`). All the counts below come from it.
 - The sibling Pennylane SDK (`F:\Software\Components\Pennylane`): its `CLAUDE.md`, `Doc/SdkProposal.md`, sources, packages and generator.
