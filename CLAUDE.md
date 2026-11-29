@@ -8,6 +8,8 @@ A Delphi SDK for the **Abby** Public API (French invoicing and accounting SaaS f
 
 The design and most of the core come from the sibling Pennylane SDK (`F:\Software\Components\Pennylane`), copied and renamed (`Pennylane.*` to `Abby.*`), not shared. Its `CLAUDE.md` explains choices this one does not repeat.
 
+**Repository**: public on GitHub, https://github.com/vldg/Abby (published 29 November 2026), as the remote `github`. Its only branch is `main`, the latest state; the local `main` tracks it, and the local phase branches (`phase-1-core` to `phase-7-live-tests`, `master`) are its ancestors and stay unpublished. That day the history was rewritten so that every commit carries `vldg <vldg@users.noreply.github.com>`, the repository's local identity: commit with it, never with a personal address. The Smart Setup bare repository `F:\Software\Components\TMS\Registry\hvsoft.abby.git` still holds the history from before that rewrite, so the next push there needs `--force`.
+
 **Phase 1 is written and tested** (26 November 2026, branch `phase-1-core`): the portable core, the four transports (native Delphi, FreePascal, Indy, simulated), the client pipeline with Abby's retry and error rules, API-key authentication, the page query, the model readers, and `GET /v2/company/me`. Its "done when" has one open point: no request has reached the real API yet, for lack of an API key.
 
 **Phase 2 is written and tested** (26 November 2026, branch `phase-2-slice`, on top of phase 1): contacts, organizations, the billing documents, invoices and payments, by hand, in the shape the generator must reproduce. A test runs the whole invoice lifecycle on the simulated transport. Its "done when" is open: the lifecycle has not run on a real company in test mode.
