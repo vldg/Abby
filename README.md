@@ -76,10 +76,11 @@ tms install hvsoft.abby
 
 ### Manually
 
-Build `Package/370/AbbyRT.dpk` and `AbbyDT.dpk` (in that order, or let the IDE do
-it), then install `AbbyDT370.bpl` in the IDE and add `Source` to the library path.
-Under Lazarus, install `Package/Lazarus/abby_dt.lpk`. See `CLAUDE.md` for the exact
-command lines.
+Build `Package/<nnn>/AbbyRT.dpk` and `AbbyDT.dpk` (in that order, or let the IDE do
+it), then install `AbbyDT<nnn>.bpl` in the IDE and add `Source` to the library path,
+where `<nnn>` matches your Delphi release (`270` = 10.4, `280` = 11, `290` = 12,
+`370` = 13). Under Lazarus, install `Package/Lazarus/abby_dt.lpk`. See `CLAUDE.md`
+for the exact command lines.
 
 ## Usage
 

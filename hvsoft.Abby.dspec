@@ -28,8 +28,22 @@ metadata:
   frameworks:
     - VCL
 
-# One package folder per Delphi release, as in tmsbuild.yaml. Only Delphi 13 has packages today.
+# One package folder per Delphi release, as in tmsbuild.yaml. Only Delphi 13 has a
+# compiler on this machine; DPM still packs one package per compiler and compiles it
+# wherever the compiler exists.
 targetPlatforms:
+  - compiler: 10.4
+    platforms: [Win32, Win64]
+    variables:
+      packageFolder: 270
+  - compiler: 11.0
+    platforms: [Win32, Win64]
+    variables:
+      packageFolder: 280
+  - compiler: 12.0
+    platforms: [Win32, Win64]
+    variables:
+      packageFolder: 290
   - compiler: 13.0
     platforms: [Win32, Win64]
     variables:

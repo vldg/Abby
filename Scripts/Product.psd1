@@ -19,11 +19,12 @@
     DesignPackage    = 'AbbyDT'
     RuntimeFramework = 'rtl'
     DesignFramework  = 'vcl'
-    # Package\370, written by the generator (Tools); LIBSUFFIX pinned to '370'.
+    # Package\<nnn> per Delphi release (270, 280, 290, 370), written by the generator
+    # (Tools); LIBSUFFIX pinned to the folder name.
     PackageFolder    = '{Package}'
     LibSuffix        = 'Pinned'
 
-    DelphiVersions = @('13')
+    DelphiVersions = @('10.4', '11', '12', '13')
     Platforms      = @('Win32', 'Win64')
     TmsExcludedPlatforms = @()
 
@@ -54,7 +55,7 @@
     ProductIcon = 'Resources\ComponentIcons\png\Abby-128.png'
 
     # --- GetIt (local packages need RAD Studio 11 or later) ----------------------------
-    GetItDelphiVersions = @('13')
+    GetItDelphiVersions = @('11', '12', '13')
     GetItContent = @('Source/', 'Package/', 'Doc/', 'Resources/ComponentIcons/png', 'LICENSE', 'README.md', 'version.txt')
 
     # --- Distribution --------------------------------------------------------------------

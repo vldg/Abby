@@ -7,8 +7,11 @@ The unit lists follow Source/: every unit, generated or not, except
   - Abby.Http.Fpc in the Delphi package, Abby.Http.Delphi in the Lazarus
     one: each compiler's native transport goes to its own package.
 
-    Package/370/AbbyRT.dpk       runtime, requires rtl
-    Package/370/AbbyDT.dpk       design-time, requires AbbyRT and designide
+    Package/270/AbbyRT.dpk       Delphi 10.4, LIBSUFFIX 270
+    Package/280/AbbyRT.dpk       Delphi 11, LIBSUFFIX 280
+    Package/290/AbbyRT.dpk       Delphi 12, LIBSUFFIX 290
+    Package/370/AbbyRT.dpk       Delphi 13, LIBSUFFIX 370
+    Package/<nnn>/AbbyDT.dpk     design-time, requires AbbyRT and designide
     Package/Lazarus/abby.lpk     runtime, requires FCL; abby.pas is its main unit
     Package/Lazarus/abby_dt.lpk  design-time, registers TAbby; abby_dt.pas
 
@@ -60,18 +63,25 @@ LIBSUFFIX = "{$LIBSUFFIX '370'}\n"
 RESOURCE = '{$R *.res}\n'
 
 
-def dpk_runtime(source_units):
+RELEASES = ('270', '280', '290', '370')
+
+
+def libsuffix(suffix):
+    return "{$LIBSUFFIX '%s'}\n" % suffix
+
+
+def dpk_runtime(source_units, suffix):
     names = [u for u in units(source_units) if u not in FPC_ONLY]
     contains = ',\n'.join("  %s in '..\\..\\Source\\%s.pas'" % (u, u) for u in names)
     return (HEADER + 'package AbbyRT;\n\n' + RESOURCE + DPK_OPTIONS + '\n'
-            "{$DESCRIPTION 'Abby SDK, runtime parts'}\n" + LIBSUFFIX +
+            "{$DESCRIPTION 'Abby SDK, runtime parts'}\n" + libsuffix(suffix) +
             "{$RUNONLY}\n{$IMPLICITBUILD OFF}\n\n"
             'requires\n  rtl;\n\ncontains\n' + contains + ';\n\nend.\n')
 
 
-def dpk_design():
+def dpk_design(suffix):
     return (HEADER + 'package AbbyDT;\n\n' + RESOURCE + DPK_OPTIONS + '\n'
-            "{$DESCRIPTION 'Abby SDK, design-time registration'}\n" + LIBSUFFIX +
+            "{$DESCRIPTION 'Abby SDK, design-time registration'}\n" + libsuffix(suffix) +
             "{$DESIGNONLY}\n{$IMPLICITBUILD OFF}\n\n"
             'requires\n  rtl,\n  designide,\n  AbbyRT;\n\n'
             "contains\n  Abby.Reg in '..\\..\\Source\\Abby.Reg.pas';\n\nend.\n")
@@ -129,19 +139,20 @@ def lpk_main(name, files, register=()):
 def write_packages(root, source_units):
     """{path: text} of every package file, from the unit names of Source/."""
     runtime = [u for u in units(source_units) if u not in DELPHI_ONLY]
-    files = {
-        os.path.join(root, 'Package', '370', 'AbbyRT.dpk'): dpk_runtime(source_units),
-        os.path.join(root, 'Package', '370', 'AbbyDT.dpk'): dpk_design(),
-        os.path.join(root, 'Package', 'Lazarus', 'abby.lpk'): lpk(
+    files = {}
+    # One folder per Delphi release; the LIBSUFFIX is pinned to the folder name.
+    for suffix in RELEASES:
+        files[os.path.join(root, 'Package', suffix, 'AbbyRT.dpk')] = dpk_runtime(source_units, suffix)
+        files[os.path.join(root, 'Package', suffix, 'AbbyDT.dpk')] = dpk_design(suffix)
+    files[os.path.join(root, 'Package', 'Lazarus', 'abby.lpk')] = lpk(
             'abby', 'RunTime',
             'The Abby SDK on FreePascal: the core, the generated models and resource classes, the '
             'TAbby component, the webhook helpers and the FreePascal transport (Abby.Http.Fpc). The '
             'Delphi and Indy transports are left out. Registration lives in abby_dt.',
-            runtime, ['FCL']),
-        os.path.join(root, 'Package', 'Lazarus', 'abby_dt.lpk'): lpk(
+            runtime, ['FCL'])
+    files[os.path.join(root, 'Package', 'Lazarus', 'abby_dt.lpk')] = lpk(
             'abby_dt', 'DesignTime', 'Puts TAbby on the Abby page of the component palette.',
-            ['Abby.Reg'], ['abby', 'IDEIntf'], register=('Abby.Reg',)),
-    }
+            ['Abby.Reg'], ['abby', 'IDEIntf'], register=('Abby.Reg',))
     # Lazarus writes them with CRLF line ends: the same bytes keep lazbuild from rewriting them.
     files[os.path.join(root, 'Package', 'Lazarus', 'abby.pas')] = crlf(lpk_main('abby', runtime))
     files[os.path.join(root, 'Package', 'Lazarus', 'abby_dt.pas')] = crlf(lpk_main(

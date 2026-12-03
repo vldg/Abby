@@ -22,13 +22,13 @@ application:
 supported frameworks:
   # The design package: the IDE editor and palette registration.
   vcl:
-    ide since: delphi13
+    ide since: delphisydney
     platforms:
       - win32intel
       - win64intel
   # The runtime package uses no UI framework, and its HTTP client comes with the RTL.
   rtl:
-    ide since: delphi13
+    ide since: delphisydney
     platforms:
       - win32intel
       - win64intel
@@ -39,7 +39,11 @@ packages:
 
 package options:
   root package folder: Package
-  # One folder per Delphi release. Only Delphi 13 (Studio 37.0) has packages today;
-  # a newer release needs its own line here and its own Package\<nnn> folder.
+  # One folder per Delphi release, named after the Studio product version. Only Delphi 13
+  # has a compiler on this machine; the conventions check verifies the other folders
+  # statically. A newer release needs its own line here and its own Package\<nnn> folder.
   package folders:
+    delphisydney: 270
+    delphi11: 280
+    delphi12: 290
     delphi13: 370

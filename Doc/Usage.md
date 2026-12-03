@@ -27,7 +27,7 @@ OAuth for applications that serve other Abby users is not in the SDK yet (phase 
 
 ## 2. Installing
 
-**Delphi.** Add `Source` to the project's search path (units and include files: the units include `Abby.inc`). To put the component on the palette, open `Package\370\AbbyRT.dpk` and build it, then open `Package\370\AbbyDT.dpk`, build it and install it. The component appears on the *Abby* page.
+**Delphi.** Add `Source` to the project's search path (units and include files: the units include `Abby.inc`). To put the component on the palette, open `Package\<nnn>\AbbyRT.dpk` and build it, then open `Package\<nnn>\AbbyDT.dpk`, build it and install it, where `<nnn>` matches your Delphi release (`270` = 10.4, `280` = 11, `290` = 12, `370` = 13). The component appears on the *Abby* page.
 
 **Lazarus.** Open `Package\Lazarus\abby.lpk` and compile it, then open `Package\Lazarus\abby_dt.lpk` and install it (Lazarus rebuilds the IDE). Or add `abby` as a required package of your project, without the component on the palette.
 
